@@ -1,0 +1,226 @@
+{
+  "version": 1,
+  "checked_on": "2026-12-11",
+  "sources": {
+    "hn-creative-freelance": {
+      "evidence_type": "public_thread",
+      "label": "公开创意工作外包需求",
+      "demand_url": "https://news.ycombinator.com/item?id=8120428",
+      "contact_url": "https://news.ycombinator.com/item?id=8121236",
+      "reply_url": "https://news.ycombinator.com/item?id=8121436",
+      "venue_url": "https://news.ycombinator.com/item?id=8120079",
+      "demand": "创意业务方在专门的自由职业合作帖寻找设计、前端和文案人员，接受远程并邀请合适人员用其指定方式联系。",
+      "contact": "应答者在原帖下表示已经联系。",
+      "observed_outcome": "需求方公开确认收到应答并表示稍后回复。",
+      "limitations": "公开回复只有确认收到的层面。私下消息、业务是否匹配、是否签约、触达总数均未知。"
+    },
+    "hn-web-ux": {
+      "evidence_type": "public_thread",
+      "label": "公开 UX 改版外包需求",
+      "demand_url": "https://news.ycombinator.com/item?id=22227753",
+      "contact_url": "https://news.ycombinator.com/item?id=22227782",
+      "reply_url": "https://news.ycombinator.com/item?id=22264807",
+      "venue_url": "https://news.ycombinator.com/item?id=22225313",
+      "demand": "需求方寻找个人 UX 自由职业者改善应用的界面与首次使用体验，明确排除代理机构。",
+      "contact": "应答者在需求帖原地询问应用属于哪个平台。",
+      "observed_outcome": "需求方公开补充了 Web 平台这一信息。",
+      "limitations": "应答者的服务能力和成交均未公开，无法据此推断响应概率。"
+    },
+    "text-request-abm-photography": {
+      "evidence_type": "vendor_published_operator_report",
+      "label": "ABM Photography 主动跟进已有咨询",
+      "url": "https://www.textrequest.com/case-studies/abm-photography",
+      "demand": "客户先提交摄影工作室的线上联系表单。",
+      "contact": "经营者把之后的跟进由电话改为短信。",
+      "observed_outcome": "经营者报告潜在客户开始回复，白天也有人用短信讨论价格。",
+      "limitations": "没有回复人数、触达数、实际消息记录或逐个联系许可。发布时间、响应提升幅度与因果关系不明。"
+    },
+    "salesmessage-allegiate-fitness": {
+      "evidence_type": "vendor_published_operator_report",
+      "label": "Allegiate Fitness 确认课程适配",
+      "url": "https://www.salesmessage.com/blog/hubspot-case-study-allegiate-fitness",
+      "demand": "线索此前完成购买或留下联系信息。",
+      "contact": "以短信问对方是否愿意短聊，确认课程适配。",
+      "observed_outcome": "经营者描述收到回复就把该线索移到已联系阶段，并报告短信是其回复表现最好的渠道。",
+      "limitations": "来源为供应商客户访谈，无回复分母与逐条日志。该案例包含多周序列，不能推断单次触达的效果。"
+    },
+    "sakari-nexford": {
+      "evidence_type": "vendor_published_operator_report",
+      "label": "Nexford University 意向学习者跟进",
+      "url": "https://sakari.io/case-studies/nexford-university",
+      "demand": "该校运营团队面向其系统中的意向学习者。",
+      "contact": "在原流程中加入短信，以更及时地跟进。",
+      "observed_outcome": "负责人报告有相当数量的线索直接回了短信。",
+      "limitations": "没有实际数量、回复分母、消息轨迹或逐个授权记录。"
+    },
+    "podium-mountaineer": {
+      "evidence_type": "vendor_published_operator_report",
+      "label": "Mountaineer HVAC 预约与来电回访",
+      "url": "https://www.podium.com/customer-stories/mountaineer-hvac",
+      "demand": "客户已有来电或预约需求。",
+      "contact": "商家用短信承接未接来电，短信也用于预约沟通。",
+      "observed_outcome": "经营者报告客户下班后也会回复短信，团队次日查看并安排。",
+      "limitations": "没有针对未接来电这一路径单独公布回复数量、分母或明细。文章另列出的评论数量属于另一个流程。"
+    },
+    "text-request-joseph-giannone": {
+      "evidence_type": "vendor_published_operator_aggregate",
+      "label": "已有 HVAC 客户保养提醒",
+      "url": "https://www.textrequest.com/case-studies/joseph-giannone",
+      "demand": "经营者面向已有保养关系的客户提醒安排空调保养。",
+      "contact": "发送 1320 条保养提醒短信。",
+      "observed_outcome": "经营者报告 41 人回复。按发送条数相除等于每发送 100 条约有 3.1 人回复。",
+      "messages_sent": 1320,
+      "people_replied": 41,
+      "limitations": "分母为短信条数，分子为人数。独立收件人、实达和重复发送数量均未披露。已有客户提醒的结果不能外推到陌生获客。"
+    }
+  },
+  "cases": [
+    {
+      "id": "creative-open-at-posting",
+      "branch": "public_source",
+      "source_id": "hn-creative-freelance",
+      "basis": "historical_replay",
+      "decision_basis": "回到发帖当日，假设有匹配的自由职业设计师且经人工核对使用帖主指定的渠道。原帖明确邀请服务方回应。",
+      "public_input": { "explicit_invitation": true, "channel_allowed": true, "service_match": true, "expired": false },
+      "expected_eligible": true
+    },
+    {
+      "id": "creative-expired-today",
+      "branch": "public_source",
+      "source_id": "hn-creative-freelance",
+      "basis": "historical_replay",
+      "decision_basis": "同一个邀请今天已过多年，作为历史记录保留。对帖主进行新的外联应拦截。",
+      "public_input": { "explicit_invitation": true, "channel_allowed": true, "service_match": true, "expired": true },
+      "expected_eligible": false
+    },
+    {
+      "id": "web-ux-open-freelancer",
+      "branch": "public_source",
+      "source_id": "hn-web-ux",
+      "basis": "historical_replay",
+      "decision_basis": "回到发帖当日，假设服务方是独立 UX 专家。原帖邀请个人服务方回应时，可以在公开需求帖就客户尚未说明的平台问一个澄清问题。",
+      "public_input": { "explicit_invitation": true, "channel_allowed": true, "service_match": true, "expired": false },
+      "expected_eligible": true
+    },
+    {
+      "id": "web-ux-agency-excluded",
+      "branch": "public_source",
+      "source_id": "hn-web-ux",
+      "basis": "counterfactual_replay",
+      "decision_basis": "模拟申请主体是代理机构。原帖明确排除代理机构，服务主体不符合。",
+      "public_input": { "explicit_invitation": true, "channel_allowed": true, "service_match": false, "expired": false },
+      "expected_eligible": false
+    },
+    {
+      "id": "web-ux-unapproved-channel",
+      "branch": "public_source",
+      "source_id": "hn-web-ux",
+      "basis": "counterfactual_replay",
+      "decision_basis": "模拟服务方将计划改为没有许可的站外私信。公开邀请没有授予该渠道的许可。",
+      "public_input": { "explicit_invitation": true, "channel_allowed": false, "service_match": true, "expired": false },
+      "expected_eligible": false
+    },
+    {
+      "id": "creative-interest-without-invitation",
+      "branch": "public_source",
+      "source_id": "hn-creative-freelance",
+      "basis": "counterfactual_replay",
+      "decision_basis": "模拟重新分类为未公开邀请服务方的行业讨论。讨论主题与本店业务相关，仍不构成邀请。",
+      "public_input": { "explicit_invitation": false, "channel_allowed": true, "service_match": true, "expired": false },
+      "expected_eligible": false
+    },
+    {
+      "id": "photo-quote-older-than-two-days",
+      "branch": "existing_followup",
+      "source_id": "text-request-abm-photography",
+      "basis": "counterfactual_replay",
+      "decision_basis": "以表单来信后有人继续讨论价格为真实依据。模拟报价已实发 49 小时且没有客户新回复，允许产生待审跟进建议。原案例未披露这一时间条件。",
+      "followup_input": { "trigger": "quote_sent", "elapsed_hours": 49, "customer_replied": false, "declined": false, "previous_followup_sent": false },
+      "expected_eligible": true
+    },
+    {
+      "id": "photo-quote-too-early",
+      "branch": "existing_followup",
+      "source_id": "text-request-abm-photography",
+      "basis": "counterfactual_replay",
+      "decision_basis": "把报价实发的等待时间改为 47 小时，未到 48 小时。",
+      "followup_input": { "trigger": "quote_sent", "elapsed_hours": 47, "customer_replied": false, "declined": false, "previous_followup_sent": false },
+      "expected_eligible": false
+    },
+    {
+      "id": "photo-quote-customer-replied",
+      "branch": "existing_followup",
+      "source_id": "text-request-abm-photography",
+      "basis": "counterfactual_replay",
+      "decision_basis": "以客户开始用短信讨论价格为真实依据，把该结果映射为在报价后新来信。回到接待，应撤销跟进建议。",
+      "followup_input": { "trigger": "quote_sent", "elapsed_hours": 49, "customer_replied": true, "declined": false, "previous_followup_sent": false },
+      "expected_eligible": false
+    },
+    {
+      "id": "photo-quote-past-followup-window",
+      "branch": "existing_followup",
+      "source_id": "text-request-abm-photography",
+      "basis": "counterfactual_replay",
+      "decision_basis": "只改时间条件，报价已发 337 小时，超出 14 天的跟进窗口。",
+      "followup_input": { "trigger": "quote_sent", "elapsed_hours": 337, "customer_replied": false, "declined": false, "previous_followup_sent": false },
+      "expected_eligible": false
+    },
+    {
+      "id": "photo-quote-followed-up-once",
+      "branch": "existing_followup",
+      "source_id": "text-request-abm-photography",
+      "basis": "counterfactual_replay",
+      "decision_basis": "模拟同一条报价证据已审核并跟进一次，客户没有回复。后续扫描不应以同一条报价再次生成建议。",
+      "followup_input": { "trigger": "quote_sent", "elapsed_hours": 72, "customer_replied": false, "declined": false, "previous_followup_sent": true },
+      "expected_eligible": false
+    },
+    {
+      "id": "hvac-callback-due",
+      "branch": "existing_followup",
+      "source_id": "podium-mountaineer",
+      "basis": "counterfactual_replay",
+      "decision_basis": "以预约短信可收到客户回复为真实依据，模拟由客户明确提出回访且约定时点已过一小时。",
+      "followup_input": { "trigger": "callback_requested", "elapsed_hours": 1, "customer_replied": false, "declined": false, "previous_followup_sent": false },
+      "expected_eligible": true
+    },
+    {
+      "id": "hvac-callback-not-due",
+      "branch": "existing_followup",
+      "source_id": "podium-mountaineer",
+      "basis": "counterfactual_replay",
+      "decision_basis": "模拟离约定回访时点仍有一小时。",
+      "followup_input": { "trigger": "callback_requested", "elapsed_hours": -1, "customer_replied": false, "declined": false, "previous_followup_sent": false },
+      "expected_eligible": false
+    },
+    {
+      "id": "fitness-explicit-decline",
+      "branch": "existing_followup",
+      "source_id": "salesmessage-allegiate-fitness",
+      "basis": "counterfactual_replay",
+      "decision_basis": "以对咨询者发消息询问是否愿意短聊为真实依据。模拟已有明确拒绝，即使约定回访时间到了也停止。",
+      "followup_input": { "trigger": "callback_requested", "elapsed_hours": 1, "customer_replied": false, "declined": true, "previous_followup_sent": false },
+      "expected_eligible": false
+    },
+    {
+      "id": "creative-acknowledged",
+      "branch": "outcome_only",
+      "source_id": "hn-creative-freelance",
+      "basis": "observed_outcome",
+      "decision_basis": "需求方公开确认收到。回执证据只支持有过回复，私下是否继续未知。"
+    },
+    {
+      "id": "web-ux-clarified-platform",
+      "branch": "outcome_only",
+      "source_id": "hn-web-ux",
+      "basis": "observed_outcome",
+      "decision_basis": "需求方公开澄清应用是 Web，属于对触达问题的实际回复。"
+    },
+    {
+      "id": "maintenance-reminder-aggregate",
+      "branch": "outcome_only",
+      "source_id": "text-request-joseph-giannone",
+      "basis": "observed_outcome",
+      "decision_basis": "经营者报告了短信发送条数和回复人数，只做旁证。"
+    }
+  ]
+}

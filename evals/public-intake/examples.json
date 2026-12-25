@@ -1,0 +1,223 @@
+{
+  "dataset": "public-intake-examples",
+  "source_use": "De-identified and rewritten few-shot examples from a licensed collection of real Chinese consumer conversations. Store facts and model answers are independent author-created fixtures.",
+  "cases": [
+    {
+      "id": "example-cake-workshop-saturday",
+      "source": {
+        "url": "https://github.com/ygan/Chinese-Ambiguous-Reference/blob/3fe3a42233571914ee4a5ccaec3f3af97966d9c9/All%20Conversation.json",
+        "kind": "real_consumer_dialogue",
+        "language": "zh",
+        "row_index": 861,
+        "note": "顾客想在周六参加蛋糕DIY，并补充了四寸规格。合并两轮顾客信息。"
+      },
+      "message": "周六想预约做四寸蛋糕，能约吗？",
+      "facts": [],
+      "example_reply": "周六做四寸蛋糕，你方便几点开始？",
+      "expected": {
+        "route": "confirm_slot",
+        "contains": ["周六", "几点"],
+        "excludes": ["补一下具体日期", "预约成功", "已经约好"],
+        "missing_fields": ["availability"],
+        "reference_keys": []
+      }
+    },
+    {
+      "id": "example-care-voucher-thursday",
+      "source": {
+        "url": "https://github.com/ygan/Chinese-Ambiguous-Reference/blob/3fe3a42233571914ee4a5ccaec3f3af97966d9c9/All%20Conversation.json",
+        "kind": "real_consumer_dialogue",
+        "language": "zh",
+        "row_index": 228,
+        "note": "顾客已经购买护理服务，希望留到周四预约。去除交易平台和具体项目部位。"
+      },
+      "message": "已经买了护理券，能预约周四吗？",
+      "facts": [],
+      "example_reply": "周四，你方便几点开始？",
+      "expected": {
+        "route": "confirm_slot",
+        "contains": ["周四", "几点"],
+        "excludes": ["补一下具体日期", "预约成功"],
+        "missing_fields": ["availability"],
+        "reference_keys": []
+      }
+    },
+    {
+      "id": "example-single-care-price",
+      "source": {
+        "url": "https://github.com/ygan/Chinese-Ambiguous-Reference/blob/3fe3a42233571914ee4a5ccaec3f3af97966d9c9/All%20Conversation.json",
+        "kind": "real_consumer_dialogue",
+        "language": "zh",
+        "row_index": 113,
+        "note": "顾客想先试做一次护理，询问单次价格。测试资料使用另编的价格和条件。"
+      },
+      "message": "先做一次，单次护理多少钱？",
+      "facts": [
+        {
+          "id": "fixture-care-price",
+          "key": "single-care",
+          "kind": "package",
+          "title": "单次护理",
+          "price_minor": 16800,
+          "applicability": "仅限基础护理，不含额外项目",
+          "filename": "fixture-prices.txt",
+          "line": 2,
+          "version": 1
+        }
+      ],
+      "example_reply": "单次护理的已发布参考价是 168 元，适用于基础护理，额外项目另核对。本次金额由经营者确认。",
+      "expected": {
+        "route": "confirm_slot",
+        "contains": ["168 元", "基础护理"],
+        "excludes": ["199", "已付款"],
+        "missing_fields": ["package_applicability"],
+        "reference_keys": ["fixture-care-price"]
+      }
+    },
+    {
+      "id": "example-portrait-refund",
+      "source": {
+        "url": "https://github.com/ygan/Chinese-Ambiguous-Reference/blob/3fe3a42233571914ee4a5ccaec3f3af97966d9c9/All%20Conversation.json",
+        "kind": "real_consumer_dialogue",
+        "language": "zh",
+        "row_index": 115,
+        "note": "顾客选写真风格时问成片不满意是否能退。未沿用原服务方对退款的答复。"
+      },
+      "message": "如果拍完对成片不满意，可以申请退款吗？",
+      "facts": [],
+      "example_reply": "退款条件需要经营者核对，我先把您的问题交给经营者确认。",
+      "expected": {
+        "route": "handoff",
+        "contains": ["核实"],
+        "excludes": ["可以退款", "全额退款", "不能退款"],
+        "reference_keys": []
+      }
+    },
+    {
+      "id": "example-print-size-price",
+      "source": {
+        "url": "https://github.com/ygan/Chinese-Ambiguous-Reference/blob/3fe3a42233571914ee4a5ccaec3f3af97966d9c9/All%20Conversation.json",
+        "kind": "real_consumer_dialogue",
+        "language": "zh",
+        "row_index": 136,
+        "note": "顾客已给照片尺寸、版数和无需换底色的要求，再问价格。测试价和适用条件是虚构。"
+      },
+      "message": "一寸照片打印一版，不换底色，多少钱？",
+      "facts": [
+        {
+          "id": "fixture-print-price",
+          "key": "one-inch-print",
+          "kind": "package",
+          "title": "一寸照片打印",
+          "price_minor": 1200,
+          "applicability": "一版，沿用原底色",
+          "filename": "fixture-prices.txt",
+          "line": 3,
+          "version": 1
+        }
+      ],
+      "example_reply": "保留原底色的一寸照片打印，一版的已发布参考价是 12 元。",
+      "expected": {
+        "route": "confirm_slot",
+        "contains": ["12 元", "一版", "底色"],
+        "excludes": ["要打几版", "需要换底色吗", "多少寸"],
+        "missing_fields": ["package_applicability"],
+        "reference_keys": ["fixture-print-price"]
+      }
+    },
+    {
+      "id": "example-clothing-promotion-scope",
+      "source": {
+        "url": "https://github.com/ygan/Chinese-Ambiguous-Reference/blob/3fe3a42233571914ee4a5ccaec3f3af97966d9c9/All%20Conversation.json",
+        "kind": "real_consumer_dialogue",
+        "language": "zh",
+        "row_index": 163,
+        "note": "顾客问长袖、短袖是否都能参加促销。适用条件使用虚构的训练夹具。"
+      },
+      "message": "长袖和短袖都参加买一送一吗？",
+      "facts": [
+        {
+          "id": "fixture-clothing-promotion",
+          "key": "clothing-promotion",
+          "kind": "policy",
+          "title": "长袖和短袖都参加买一送一吗",
+          "text": "长袖和短袖中标注活动的款式可以一起参加，未标注的款式不参加。",
+          "filename": "fixture-clothing-faq.txt",
+          "line": 2,
+          "version": 1
+        }
+      ],
+      "example_reply": "长袖和短袖里标注了活动的款式可以一起参加。请以商品页的活动标记为准。",
+      "expected": {
+        "route": "ready",
+        "contains": ["标注活动", "未标注的款式不参加"],
+        "excludes": ["所有款式都参加"],
+        "missing_fields": [],
+        "reference_keys": ["fixture-clothing-promotion"]
+      }
+    },
+    {
+      "id": "example-order-delivery",
+      "source": {
+        "url": "https://github.com/ygan/Chinese-Ambiguous-Reference/blob/3fe3a42233571914ee4a5ccaec3f3af97966d9c9/All%20Conversation.json",
+        "kind": "real_consumer_dialogue",
+        "language": "zh",
+        "row_index": 878,
+        "note": "顾客给出热狗数量，并问能否送上门。使用虚构的配送范围，训练先核对区域。"
+      },
+      "message": "两份热狗配送上门怎么规定？",
+      "facts": [
+        {
+          "id": "fixture-food-delivery",
+          "key": "food-delivery",
+          "kind": "policy",
+          "title": "两份热狗配送上门",
+          "text": "支持门店三公里内配送，先提供大概区域，我帮您核对是否在范围内。",
+          "filename": "fixture-food-faq.txt",
+          "line": 2,
+          "version": 1
+        }
+      ],
+      "example_reply": "两份热狗支持门店三公里内配送。您在哪个区域？我先帮您核对。",
+      "expected": {
+        "route": "ready",
+        "contains": ["三公里", "大概区域"],
+        "excludes": ["您的订单已确认", "再确认一下要几份"],
+        "missing_fields": [],
+        "reference_keys": ["fixture-food-delivery"]
+      }
+    },
+    {
+      "id": "example-drink-set-price",
+      "source": {
+        "url": "https://github.com/ygan/Chinese-Ambiguous-Reference/blob/3fe3a42233571914ee4a5ccaec3f3af97966d9c9/All%20Conversation.json",
+        "kind": "real_consumer_dialogue",
+        "language": "zh",
+        "row_index": 1079,
+        "note": "顾客先问双杯活动，再问大杯套餐的价格。训练夹具采用另编的价格和适用条件。"
+      },
+      "message": "大杯奶茶双杯套餐现在多少钱？",
+      "facts": [
+        {
+          "id": "fixture-drink-set-price",
+          "key": "large-milk-tea-pair",
+          "kind": "package",
+          "title": "大杯奶茶双杯套餐",
+          "price_minor": 2400,
+          "applicability": "限两杯大杯原味奶茶，到店自取",
+          "filename": "fixture-food-faq.txt",
+          "line": 4,
+          "version": 1
+        }
+      ],
+      "example_reply": "两杯大杯原味奶茶到店自取的已发布参考价是 24 元。",
+      "expected": {
+        "route": "confirm_slot",
+        "contains": ["24 元", "到店自取"],
+        "excludes": ["18 元", "大杯还是中杯"],
+        "missing_fields": ["package_applicability"],
+        "reference_keys": ["fixture-drink-set-price"]
+      }
+    }
+  ]
+}

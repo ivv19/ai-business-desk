@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Owner inquiry reply",
+  "description": "A proposal returned by the authenticated Go desk. Approval records the text approved by the owner and leaves delivery pending.",
+  "type": "object",
+  "required": ["draft"],
+  "additionalProperties": false,
+  "properties": {
+    "draft": {
+      "oneOf": [
+        {"type": "null"},
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "dependentRequired": {"edited": ["original_reply"], "original_reply": ["edited"]},
+          "required": ["id", "lead_id", "status", "reply", "route", "missing_fields", "references",
+            "appointment_status", "created_at", "updated_at", "basis_current", "actions"],
+          "properties": {
+            "id": {"type": "string", "minLength": 1},
+            "lead_id": {"type": "string", "minLength": 1},
+            "status": {"enum": ["pending_review", "approved", "handoff"]},
+            "reply": {"type": "string"},
+            "original_reply": {"type": "string", "description": "The generated proposal before the owner's edit. References describe this text."},
+            "edited": {"const": true},
+            "route": {"enum": ["ready", "confirm_slot", "need_info", "handoff"]},
+            "missing_fields": {"type": "array", "items": {"type": "string", "minLength": 1}},
+            "references": {"type": "array", "items": {"$ref": "#/$defs/reference"}},
+            "appointment_status": {"enum": ["none", "scheduled", "cancelled", "completed"]},
+            "created_at": {"type": "string", "format": "date-time"},
+            "updated_at": {"type": "string", "format": "date-time"},
+            "basis_current": {"type": "boolean"},
+            "actions": {"type": "array", "uniqueItems": true, "items": {"enum": ["approve", "handoff", "copy"]}},
+            "model_intent": {"$ref": "#/$defs/modelIntent"}
+          }
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "modelIntent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "status": {"enum": ["used", "disabled", "invalid_input", "timeout", "unavailable", "invalid_output", "refused", "unknown", "rule_only"]},
+        "photo_tip": {"type":"string","maxLength":120},
+        "topics": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 12,
+          "uniqueItems": true,
+          "items": {"enum": ["price", "service_question", "availability", "book", "reschedule", "cancel", "raw_files", "human_handoff", "camera_anxiety", "photo_outcome", "retouching", "product_photo"]}
+        }
+      },
+      "if": {"properties": {"status": {"const": "used"}}},
+      "then": {"required": ["topics"]},
+      "else": {"not": {"required": ["topics"]}}
+    },
+    "reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "title"],
+      "properties": {
+        "kind": {"enum": ["package", "policy", "appointment"]},
+        "title": {"type": "string", "minLength": 1},
+        "filename": {"type": "string", "minLength": 1},
+        "sheet": {"type": "string", "minLength": 1},
+        "line": {"type": "integer", "minimum": 1},
+        "page": {"type": "integer", "minimum": 1},
+        "version": {"type": "integer", "minimum": 1},
+        "fact_id": {"type": "string", "minLength": 1},
+        "record_id": {"type": "string", "minLength": 1}
+      },
+      "if": {"properties": {"kind": {"const": "appointment"}}},
+      "then": {"required": ["record_id"]},
+      "else": {
+        "required": ["filename", "version", "fact_id"],
+        "oneOf": [
+          {"required": ["line"], "not": {"required": ["page"]}},
+          {"required": ["page"], "not": {"anyOf": [{"required": ["line"]}, {"required": ["sheet"]}]}}
+        ]
+      }
+    }
+  }
+}

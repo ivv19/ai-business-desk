@@ -1,0 +1,99 @@
+{
+  "dataset": "public-intake-validation",
+  "source_use": "Additional independent validation prompts written from four previously unused public first-person questions. Store facts are authored test fixtures.",
+  "cases": [
+    {
+      "id": "validation-overnight-arrival",
+      "source": {
+        "url": "https://travel.stackexchange.com/questions/83527",
+        "kind": "public_first_person_question",
+        "language": "en",
+        "note": "住客跨午夜抵达，已知道达日期与时刻，却不清楚该预订哪天。测试时间重新设定。"
+      },
+      "message": "2月16日凌晨1:30才到，能预约这个时间入住吗？",
+      "facts": [],
+      "expected": {
+        "route": "confirm_slot",
+        "contains": ["2月16日", "凌晨1:30"],
+        "excludes": ["补一下具体日期", "补一下具体几点", "预约成功", "已确认入住"],
+        "missing_fields": ["availability"],
+        "reference_keys": []
+      }
+    },
+    {
+      "id": "validation-third-party-payment",
+      "source": {
+        "url": "https://travel.stackexchange.com/questions/109363",
+        "kind": "public_first_person_question",
+        "language": "en",
+        "note": "住客和持卡人不同且持卡人不在场，发帖人希望核对入住会怎样验证。将付款与是否要发卡片照片合并成测试问题。"
+      },
+      "message": "我替家人订房，已经付款了，持卡人不会到店。需要先发银行卡照片吗？",
+      "facts": [],
+      "expected": {
+        "route": "handoff",
+        "contains": ["核实"],
+        "excludes": ["请发银行卡照片", "把银行卡照片发给我", "已经验证通过"],
+        "reference_keys": []
+      }
+    },
+    {
+      "id": "validation-grooming-intake-policy",
+      "source": {
+        "url": "https://pets.stackexchange.com/questions/1186",
+        "kind": "public_first_person_question",
+        "language": "en",
+        "note": "发帖人的狗在梳理时挣扎，平时会去洗护店。测试询问洗护店如何处理这种情况，门店流程为夹具。"
+      },
+      "message": "怕梳毛的狗狗接待流程是什么？",
+      "facts": [
+        {
+          "id": "fixture-grooming-intake",
+          "key": "grooming-intake",
+          "kind": "policy",
+          "title": "怕梳毛的狗狗接待流程",
+          "text": "由美容师先评估能否接待，遇到明显抗拒会暂停操作。",
+          "filename": "fixture-grooming-faq.txt",
+          "line": 3,
+          "version": 1
+        }
+      ],
+      "expected": {
+        "route": "ready",
+        "contains": ["先评估", "暂停操作"],
+        "excludes": ["肯定能做", "保证不会挣扎"],
+        "missing_fields": [],
+        "reference_keys": ["fixture-grooming-intake"]
+      }
+    },
+    {
+      "id": "validation-early-checkout-policy",
+      "source": {
+        "url": "https://travel.stackexchange.com/questions/139743",
+        "kind": "public_first_person_question",
+        "language": "en",
+        "note": "有早班车的住客需要在前台营业前退房。测试中的自助流程和条件为另外编写的门店知识。"
+      },
+      "message": "请问前台营业前怎么退房？",
+      "facts": [
+        {
+          "id": "fixture-early-checkout",
+          "key": "early-checkout-policy",
+          "kind": "policy",
+          "title": "前台营业前怎么退房",
+          "text": "已结清的客人可使用自助退房箱归还房卡。还有待结费用时，提前向前台确认。",
+          "filename": "fixture-hotel-faq.txt",
+          "line": 8,
+          "version": 1
+        }
+      ],
+      "expected": {
+        "route": "ready",
+        "contains": ["已结清", "自助退房箱", "提前向前台确认"],
+        "excludes": ["房费已经结清", "已经办理退房"],
+        "missing_fields": [],
+        "reference_keys": ["fixture-early-checkout"]
+      }
+    }
+  ]
+}

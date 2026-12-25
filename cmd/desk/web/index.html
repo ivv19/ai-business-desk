@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{with .Service}}{{.Title}} · {{end}}经营助手</title>
+  <link rel="stylesheet" href="/assets/style.css">
+  <script src="/assets/site.js" defer></script>
+</head>
+<body>
+  <header class="public-header">
+    <div class="public-nav">
+      <a class="wordmark" href="/">经营助手</a>
+      <a href="/desk">工作台</a>
+    </div>
+  </header>
+  <main class="public-main">
+    {{with .Service}}
+    <article class="offer">
+      <h1>{{.Title}}</h1>
+      <p class="offer-summary">{{.Summary}}</p>
+      <dl class="offer-facts">
+        <div><dt>时长</dt><dd>{{.Duration}} 分钟</dd></div>
+        <div><dt>费用</dt><dd>{{.Price}}</dd></div>
+      </dl>
+      <section><h2>适合谁</h2><p class="preserve">{{.Audience}}</p></section>
+      <section><h2>交付内容</h2><p class="preserve">{{.Deliverable}}</p></section>
+    </article>
+    <section class="panel public-form">
+      <h2>提交咨询</h2>
+      <form id="public-intake">
+        <label>联系方式 <span class="required" aria-hidden="true">*</span>
+          <input name="contact" type="text" placeholder="请输入便于联系你的方式" maxlength="180" required>
+        </label>
+        <label>业务场景 <span class="required" aria-hidden="true">*</span>
+          <textarea name="scenario" rows="4" maxlength="2000" placeholder="比如，忙着剪片时常漏掉客户的报价咨询。" required></textarea>
+        </label>
+        <label>期望改善什么（选填）
+          <input name="goal" type="text" maxlength="1000" placeholder="比如，先问齐需求再安排沟通">
+        </label>
+        <label>期望时间（选填）
+          <input name="preferred_time" type="text" maxlength="180" placeholder="比如，工作日下午">
+        </label>
+        <p class="hint">请勿填写他人的姓名、联系方式或私密业务资料。</p>
+        <button class="primary" type="submit">提交咨询</button>
+        <p id="public-error" class="notice" role="alert" hidden></p>
+      </form>
+      <div id="public-receipt" class="receipt" role="status" tabindex="-1" hidden></div>
+    </section>
+    {{else}}
+    <section class="offer public-empty">
+      <h1>暂未开放咨询</h1>
+      <p>服务开放后，可在这里查看说明并提交需求。</p>
+    </section>
+    {{end}}
+  </main>
+</body>
+</html>

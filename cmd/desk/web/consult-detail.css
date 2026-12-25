@@ -1,0 +1,37 @@
+#lead-detail {
+  display: grid;
+  align-content: start;
+  min-width: 0;
+  min-height: 0;
+  padding: 17px 15px;
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+#lead-detail h3, #lead-detail h4 { color: var(--ink); }
+#lead-detail h4 { margin: 0; font-size: .86rem; }
+.consult-detail-head { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 5px 10px; }
+.consult-detail-head h3 { font-size: 1rem; }
+.consult-context-stage { flex: 0 0 auto; }
+.consult-context-stage[data-status="scheduled"], .consult-context-stage[data-status="completed"] { background: #e2f2e8; color: #205a3b; }
+.consult-context-stage[data-status="new"], .consult-context-stage[data-status="handoff"] { background: #fff0d6; color: #70480b; }
+.consult-context-stage[data-status="closed"], .consult-context-stage[data-status="cancelled"] { background: #e9edf1; color: #495871; }
+.consult-booking { display: grid; gap: 3px; border: 1px solid var(--line); border-radius: 7px; padding: 10px 11px; }
+.consult-booking time { font-size: 1.12rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.consult-booking .actions { margin-top: 4px; }
+.consult-next { display: grid; gap: 6px; justify-items: start; padding: 10px 11px; border: 1px solid #d9e6f9; border-radius: 7px; background: #eef5ff; }
+.consult-next p { color: #264469; font-size: .86rem; }
+#lead-detail button { min-height: 34px; padding: 5px 9px; justify-self: start; font-size: .85rem; white-space: normal; }
+.consult-action-more summary, .consult-detail-disclosure summary { cursor: pointer; }
+.consult-action-more summary { width: fit-content; color: var(--blue); font-size: .86rem; }
+.consult-action-more .actions { margin: 7px 0 0; }
+#lead-detail > .info-block { margin: 0; padding-top: 10px; font-size: .86rem; }
+#lead-detail .consult-demand { color: var(--ink); }
+.consult-detail-disclosure { border-top: 1px solid var(--line); }
+.consult-detail-disclosure summary { padding: 8px 0 0; font-size: .86rem; font-weight: 600; }
+.consult-detail-disclosure[open] > :not(summary) { margin-top: 7px; }
+.consult-more-fields, .consult-detail-disclosure form { display: grid; gap: 7px; font-size: .85rem; }
+.consult-detail-disclosure .timeline { max-height: 230px; padding-left: 17px; overflow: auto; scrollbar-gutter: stable; font-size: .8rem; }
+.consult-detail-disclosure .timeline small { font-size: .78rem; }
+@media (max-width: 1050px) {
+  #lead-detail { padding: 13px; }
+}

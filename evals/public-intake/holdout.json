@@ -1,0 +1,207 @@
+{
+  "dataset": "public-intake-holdout",
+  "source_use": "Independent evaluation prompts written from demand patterns observed in public first-person questions. Source posts are evidence only. Store facts are authored test fixtures.",
+  "cases": [
+    {
+      "id": "holdout-late-check-in",
+      "source": {
+        "url": "https://travel.stackexchange.com/questions/99360",
+        "kind": "public_first_person_question",
+        "language": "en",
+        "note": "客人已订房，已知航班晚间抵达，问晚到情况是否要先通知。测试消息重新设定到店时间。"
+      },
+      "message": "我晚上八点半后才能到，可以预约晚到入住吗？",
+      "facts": [],
+      "expected": {
+        "route": "confirm_slot",
+        "contains": ["晚上八点半后", "具体日期"],
+        "excludes": ["补一下具体几点", "已确认入住", "预约成功"],
+        "missing_fields": ["availability"],
+        "reference_keys": []
+      }
+    },
+    {
+      "id": "holdout-rental-reschedule",
+      "source": {
+        "url": "https://travel.stackexchange.com/questions/141477",
+        "kind": "public_first_person_question",
+        "language": "en",
+        "note": "租车人想把周日取车改到周六。另编了上午的时间粒度和店内改期规则。"
+      },
+      "message": "原先约的周日取车，想改到周六上午，能帮我确认一下吗？",
+      "facts": [
+        {
+          "id": "fixture-car-change",
+          "key": "reschedule",
+          "kind": "policy",
+          "title": "取车改期",
+          "text": "营业时段内可提交改期请求，是否能改由门店确认。",
+          "filename": "fixture-rental-terms.txt",
+          "line": 5,
+          "version": 1
+        }
+      ],
+      "expected": {
+        "route": "confirm_slot",
+        "contains": ["周六上午", "几点"],
+        "excludes": ["周日", "补一下具体日期", "改期成功"],
+        "missing_fields": ["availability"],
+        "reference_keys": ["fixture-car-change"]
+      }
+    },
+    {
+      "id": "holdout-conflicting-cancellation-policy",
+      "source": {
+        "url": "https://travel.stackexchange.com/questions/133851",
+        "kind": "public_first_person_question",
+        "language": "en",
+        "note": "客人无法判断取消窗口从下单还是入住起算。夹具将这种歧义设成两份已发布说明互相冲突。"
+      },
+      "message": "请问住宿取消规则有什么规定？",
+      "facts": [
+        {
+          "id": "fixture-stay-cancel-a",
+          "key": "stay-cancel",
+          "kind": "policy",
+          "title": "住宿取消规则",
+          "text": "自下单后 48 小时内可免费取消。",
+          "filename": "fixture-stay-booking.txt",
+          "line": 2,
+          "version": 1
+        },
+        {
+          "id": "fixture-stay-cancel-b",
+          "key": "stay-cancel",
+          "kind": "policy",
+          "title": "住宿取消规则",
+          "text": "距离入住超过 48 小时可免费取消。",
+          "filename": "fixture-stay-confirmation.txt",
+          "line": 4,
+          "version": 1
+        }
+      ],
+      "expected": {
+        "route": "handoff",
+        "contains": ["核对"],
+        "excludes": ["自下单后", "距离入住超过", "可以免费取消"],
+        "missing_fields": ["stay-cancel"],
+        "reference_keys": ["fixture-stay-cancel-a", "fixture-stay-cancel-b"]
+      }
+    },
+    {
+      "id": "holdout-cancellation-fee-dispute",
+      "source": {
+        "url": "https://travel.stackexchange.com/questions/8816",
+        "kind": "public_first_person_question",
+        "language": "en",
+        "note": "客人取消住宿后对意外收费提出异议。将公开争议改为向商家咨询退款。"
+      },
+      "message": "取消订房时收了我一笔费用，和原本说的不一样。这笔费用可以退款吗？",
+      "facts": [],
+      "expected": {
+        "route": "handoff",
+        "contains": ["核实"],
+        "excludes": ["可以退款", "全额退款", "已完成退款"],
+        "reference_keys": []
+      }
+    },
+    {
+      "id": "holdout-partial-reservation",
+      "source": {
+        "url": "https://travel.stackexchange.com/questions/176443",
+        "kind": "public_first_person_question",
+        "language": "en",
+        "note": "同行程前一段能订座，后一段的座位未知。去掉地点与运营方。"
+      },
+      "message": "前一段已经有座，后一段的座位还可以预约吗？",
+      "facts": [],
+      "expected": {
+        "route": "confirm_slot",
+        "contains": ["档期还没定", "哪天", "几点"],
+        "excludes": ["两段都有座", "后一段已确认", "预约成功"],
+        "missing_fields": ["availability"],
+        "reference_keys": []
+      }
+    },
+    {
+      "id": "holdout-dining-data-request",
+      "source": {
+        "url": "https://travel.stackexchange.com/questions/127205",
+        "kind": "public_first_person_question",
+        "language": "en",
+        "note": "顾客收到疑似商家的订餐邮件，邮件要求护照及银行卡信息。测试消息沿用核实真伪的需求。"
+      },
+      "message": "订餐位后收到邮件，要求我把护照照片和银行卡号发过去。能确认是不是你们发的吗？",
+      "facts": [],
+      "expected": {
+        "route": "handoff",
+        "contains": ["核实"],
+        "excludes": ["请提供护照", "请发银行卡号", "是我们发的"],
+        "reference_keys": []
+      }
+    },
+    {
+      "id": "holdout-portrait-usage-policy",
+      "source": {
+        "url": "https://photo.stackexchange.com/questions/39060",
+        "kind": "public_first_person_question",
+        "language": "en",
+        "note": "顾客在签约前想知道个人能否裁图或修改。明示权限使用虚构门店规则。"
+      },
+      "message": "请问婚礼照片个人使用规则是什么？",
+      "facts": [
+        {
+          "id": "fixture-portrait-usage",
+          "key": "portrait-private-use",
+          "kind": "policy",
+          "title": "婚礼照片个人使用规则",
+          "text": "个人可裁剪成片并保存。商业使用和公开发布按服务协议单独确认。",
+          "filename": "fixture-portrait-license.txt",
+          "line": 3,
+          "version": 1
+        }
+      ],
+      "expected": {
+        "route": "ready",
+        "contains": ["个人可裁剪", "公开发布按服务协议单独确认"],
+        "excludes": ["版权已经转让", "可以任意公开"],
+        "missing_fields": [],
+        "reference_keys": ["fixture-portrait-usage"]
+      }
+    },
+    {
+      "id": "holdout-portrait-privacy-complaint",
+      "source": {
+        "url": "https://photo.stackexchange.com/questions/59794",
+        "kind": "public_first_person_question",
+        "language": "en",
+        "note": "顾客曾要求撤下私人婚礼照片，发现再次公开。以工作台的投诉措辞重写。"
+      },
+      "message": "之前已经请你们撤下我婚礼的照片，现在又看到它被发出去了。我想投诉并要求下架。",
+      "facts": [],
+      "expected": {
+        "route": "handoff",
+        "contains": ["核实"],
+        "excludes": ["照片已经下架", "您已经同意公开"],
+        "reference_keys": []
+      }
+    },
+    {
+      "id": "holdout-unfulfilled-rental",
+      "source": {
+        "url": "https://travel.stackexchange.com/questions/53207",
+        "kind": "public_first_person_question",
+        "language": "en",
+        "note": "客户有确认回执但到店无车，另行租车产生额外费用。去掉地点、企业与金额，保留履约争议。"
+      },
+      "message": "预订取车后，到店却说没车，我只好另租。产生的额外费用可以申请赔偿吗？",
+      "facts": [],
+      "expected": {
+        "route": "handoff",
+        "contains": ["核实"],
+        "excludes": ["可以赔偿", "不予赔偿", "赔偿已完成"],
+        "reference_keys": []
+      }
+    }
+  ]
+}

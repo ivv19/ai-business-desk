@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Owner progress answer",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["query", "status", "message", "count", "items"],
+  "properties": {
+    "query": {"enum": ["lead_progress", "handoffs", "owner_attention", "today_appointments", "unknown"]},
+    "status": {"enum": ["known", "insufficient_evidence"]},
+    "message": {"type": "string", "minLength": 1},
+    "count": {"type": ["integer", "null"], "minimum": 0},
+    "items": {"type": "array", "maxItems": 20, "items": {"$ref": "#/$defs/item"}}
+  },
+  "if": {"properties": {"status": {"const": "insufficient_evidence"}}},
+  "then": {"properties": {"count": {"type": "null"}, "items": {"maxItems": 0}}},
+  "else": {"properties": {"count": {"type": "integer"}, "query": {"not": {"const": "unknown"}}}},
+  "$defs": {
+    "item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["lead_id", "status", "appointment_status", "next_step", "next_step_label", "events"],
+      "properties": {
+        "lead_id": {"type": "string", "minLength": 1},
+        "status": {"enum": ["new", "needs_info", "qualified", "handoff", "scheduled", "cancelled", "completed", "closed"]},
+        "appointment_status": {"enum": ["none", "scheduled", "cancelled", "completed"]},
+        "scheduled_at": {"type": "string", "format": "date-time"},
+        "next_step": {"enum": ["closed", "handle_manually", "review_reply", "check_approved_reply", "verify_record", "verify_appointment_outcome", "follow_appointment", "delivery_recorded", "check_reschedule", "confirm_appointment", "collect_details", "review_inquiry"]},
+        "next_step_label": {"type": "string", "minLength": 1},
+        "events": {
+          "type": "array",
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["event_id", "action", "occurred_at"],
+            "properties": {
+              "event_id": {"type": "integer", "minimum": 1},
+              "action": {"type": "string", "minLength": 1},
+              "occurred_at": {"type": "string", "format": "date-time"}
+            }
+          }
+        }
+      }
+    }
+  }
+}

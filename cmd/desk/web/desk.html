@@ -1,0 +1,900 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>经营助手工作台</title>
+  <link rel="stylesheet" href="/assets/style.css">
+  <link rel="stylesheet" href="/assets/graphic.css">
+  <link rel="stylesheet" href="/assets/inbox.css">
+  <link rel="stylesheet" href="/assets/operations.css">
+  <link rel="stylesheet" href="/assets/outreach.css">
+  <link rel="stylesheet" href="/assets/consult.css">
+  <link rel="stylesheet" href="/assets/consult-detail.css">
+  <script src="/assets/desk.js" defer></script>
+  <script src="/assets/graphic-render.js" defer></script>
+  <script src="/assets/graphic-composer.js" defer></script>
+  <script src="/assets/graphic-export.js" defer></script>
+  <script src="/assets/graphic.js" defer></script>
+  <script src="/assets/profile.js" defer></script>
+  <script src="/assets/outreach.js" defer></script>
+  <script src="/assets/inbox.js" defer></script>
+  <script src="/assets/customers.js" defer></script>
+  <script src="/assets/calendar.js" defer></script>
+</head>
+<body>
+  <main id="login" class="login panel">
+    <a class="wordmark" href="/">经营助手</a>
+    <h1>登录工作台</h1>
+    <form id="login-form">
+      <label>经营者密码<input name="password" type="password" required autocomplete="current-password"></label>
+      <button type="submit" class="primary">登录</button>
+      <p id="login-error" class="notice" role="alert" hidden></p>
+    </form>
+    <button id="retry-setup" type="button" class="secondary" hidden>重试读取初始设置</button>
+  </main>
+  <main id="setup" class="setup panel" hidden>
+    <div class="page-heading">
+      <a class="wordmark" href="/">经营助手</a>
+      <button type="button" id="setup-logout" class="secondary">退出</button>
+    </div>
+    <p id="setup-notice" class="notice" role="status" hidden></p>
+    <button id="setup-open-existing" type="button" class="secondary" hidden>进入现有工作台</button>
+    <section id="setup-step-one" class="setup-step" hidden>
+      <h1 tabindex="-1">设置经营身份</h1>
+      <p class="hint">第 1 步，共 2 步</p>
+      <form id="setup-identity-form">
+        <div class="form-grid">
+          <label>经营身份
+            <select name="identity_kind" required>
+              <option value="">请选择</option><option>个人经营者</option><option>小团队</option><option>企业</option>
+            </select>
+          </label>
+          <label>对外称呼<input name="display_name" required maxlength="100" placeholder="如，小林外景摄影"></label>
+        </div>
+        <label>主营业务
+          <select name="business_scene" required>
+            <option value="">请选择业务场景</option>
+            <option value="photography">摄影摄像</option>
+            <option value="creative">设计剪辑与创意接单</option>
+            <option value="retail">零售与电商</option>
+            <option value="local_service">门店与到家服务</option>
+            <option value="professional">咨询与专业服务</option>
+            <option value="education">课程与教培</option>
+            <option value="business_service">企业与商家服务</option>
+            <option value="other">其他业务</option>
+          </select>
+        </label>
+        <label>业务补充（选填）<textarea name="business_note" rows="2" maxlength="240" placeholder="如，主要接个人写真和情侣外景"></textarea></label>
+        <div class="actions">
+          <button class="primary" type="submit">保存并继续</button>
+        </div>
+        <p class="notice" role="alert" hidden></p>
+      </form>
+    </section>
+    <section id="setup-step-two" class="setup-step" hidden>
+      <h1 id="setup-trial-heading" tabindex="-1">先试一条客户消息</h1>
+      <p class="hint">第 2 步，共 2 步</p>
+      <form id="setup-trial-form">
+        <fieldset class="setup-question-mode">
+          <legend>客户问题</legend>
+          <div class="setup-question-options">
+            <label><input type="radio" name="question_mode" value="sample" checked><span>用行业示例</span></label>
+            <label><input type="radio" name="question_mode" value="custom"><span>自己填写</span></label>
+          </div>
+        </fieldset>
+        <div id="setup-trial-example" class="setup-example">
+          <label>示例场景<select id="setup-trial-sample"></select></label>
+          <p id="setup-trial-question" class="setup-example-question preserve"></p>
+        </div>
+        <label id="setup-trial-own" hidden>你的客户问题<textarea name="task" rows="3" maxlength="800" placeholder="例如，周六下午能约拍吗？"></textarea></label>
+        <details id="setup-trial-edit" class="setup-disclosure">
+          <summary>业务说明和选项</summary>
+          <label>业务说明（选填）<textarea name="business_notes" rows="4" maxlength="1600"></textarea></label>
+          <label class="check"><input type="checkbox" name="use_model">用已配置的模型识别任务输入</label>
+        </details>
+        <div class="actions setup-primary-actions"><button class="primary" type="submit">试着回一下</button></div>
+        <p class="notice" role="alert" hidden></p>
+      </form>
+      <div id="setup-trial-result" class="setup-result" hidden></div>
+      <div id="setup-config-draft" class="setup-result" hidden></div>
+      <details id="setup-knowledge-panel" class="setup-disclosure">
+        <summary>添加业务资料</summary>
+        <p id="setup-knowledge-note" class="hint" hidden>上传后可核对内容，再到工作台的「知识库」确认发布。</p>
+        <div id="setup-knowledge"></div>
+      </details>
+      <div class="actions setup-secondary-actions">
+        <button id="setup-finish" type="button" class="secondary">进入工作台</button>
+        <button id="setup-skip" type="button" class="secondary">先进入工作台</button>
+        <button id="setup-back" type="button" class="secondary">返回编辑身份</button>
+      </div>
+    </section>
+  </main>
+  <div id="workspace" class="workspace" hidden>
+    <aside class="sidebar">
+      <a class="wordmark" href="/desk" aria-label="经营助手工作台">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"></rect><path d="M3 9h5l2 3h4l2-3h5"></path></svg>
+        经营助手
+      </a>
+      <nav class="section-nav" aria-label="工作台页面">
+        <button type="button" data-view="leads" aria-current="page"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2"></rect><path d="m8 12 2 2 5-5"></path></svg>客户咨询</button>
+        <button type="button" data-view="customers"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"></rect><path d="M4 9h16M10 9v11M4 14h16"></path></svg>客户档案</button>
+        <button type="button" data-view="outreach"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="6"></circle><path d="m16 16 4 4m-9-12v6m-3-3h6"></path></svg>公开需求</button>
+        <button type="button" data-view="calendar"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="6" width="16" height="14" rx="2"></rect><path d="M8 4v4m8-4v4M4 11h16m-11 5h2"></path></svg>日历</button>
+        <button type="button" data-view="service"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="4" y="4" width="6" height="6" rx="1"></rect><rect x="14" y="4" width="6" height="6" rx="1"></rect><rect x="4" y="14" width="6" height="6" rx="1"></rect><rect x="14" y="14" width="6" height="6" rx="1"></rect></svg>服务</button>
+        <button type="button" data-view="knowledge"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5h7a1 1 0 0 1 1 1v14M12 6a1 1 0 0 1 1-1h7v13h-7a1 1 0 0 0-1 1 1 1 0 0 0-1-1H4z"></path></svg>知识库</button>
+        <button type="button" data-view="content"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"></rect><path d="M8 8h8M8 12h8M8 16h5"></path></svg>内容</button>
+      </nav>
+      <nav class="sidebar-footer" aria-label="快捷操作">
+        <a href="/"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M13 5h6v6M19 5l-8 8M11 5H6a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5"></path></svg>查看服务页</a>
+        <button type="button" id="open-setup">初始设置</button>
+        <button type="button" id="logout"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 5H5a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h4M10 12h10m-4-4 4 4-4 4"></path></svg>退出</button>
+      </nav>
+    </aside>
+    <main class="main">
+      <p id="desk-notice" class="notice" role="status" hidden></p>
+      <section id="view-leads">
+        <div class="page-heading inbox-heading">
+          <div class="inbox-title">
+            <h1>客户咨询</h1>
+            <span class="inbox-sync" id="inbox-sync" data-state="loading" role="status">正在连接</span>
+          </div>
+          <div class="actions lead-entry-actions">
+            <button id="open-profile" type="button" class="lead-utility">个人信息</button>
+            <button id="open-reply-usage" type="button" class="lead-utility" aria-haspopup="dialog">草稿复盘</button>
+            <button id="open-simulation" type="button" class="secondary" aria-haspopup="dialog">模拟客户</button>
+            <button id="open-lead-form" type="button" class="primary">录入客户咨询</button>
+          </div>
+        </div>
+        <div id="consult-workspace">
+          <div id="consult-grid" class="panel unified-desk" data-panel="list">
+            <section id="inbox-workspace" class="unified-list" aria-labelledby="inbox-list-heading">
+              <div class="unified-list-head">
+                <h2 id="inbox-list-heading" tabindex="-1">客户列表</h2>
+                <label class="inbox-search"><span class="sr-only">搜索客户或消息</span><input id="inbox-search" type="search" maxlength="120" placeholder="搜索客户或消息"></label>
+                <div class="inbox-filters" role="group" aria-label="筛选客户">
+                  <button type="button" data-inbox-filter="all" aria-pressed="true">全部</button>
+                  <button type="button" data-inbox-filter="attention" aria-pressed="false">待我处理</button>
+                  <button type="button" data-inbox-filter="urgent" aria-pressed="false">紧急</button>
+                  <button type="button" data-inbox-filter="unread" aria-pressed="false">未读</button>
+                  <button type="button" data-inbox-filter="handled" aria-pressed="false">已处理</button>
+                </div>
+              </div>
+              <details id="inbox-focus" class="unified-focus">
+                <summary>重点会话</summary>
+                <div id="inbox-focus-tabs" class="inbox-focus-tabs" role="group" aria-label="切换重点会话" hidden></div>
+                <p id="inbox-focus-empty" class="inbox-empty">正在读取重点会话…</p>
+                <div id="inbox-focus-cards" class="inbox-cards" hidden></div>
+              </details>
+              <div class="unified-list-scroll">
+                <p id="inbox-list-error" class="notice" role="status" hidden></p>
+                <p id="inbox-list-empty" class="inbox-empty">正在读取客户会话…</p>
+                <ul id="inbox-list" class="inbox-list" aria-label="客户会话"></ul>
+                <button id="inbox-more" type="button" class="secondary inbox-more" hidden>加载更多会话</button>
+              </div>
+            </section>
+            <div id="consult-detail-shell" class="unified-detail">
+              <p id="consult-prompt" class="unified-prompt">选择一位客户，查看聊天、进度和预约。</p>
+              <section id="inbox-conversation" aria-labelledby="inbox-dialog-name" hidden>
+                <button id="consult-back" type="button" class="secondary unified-back">‹ 返回客户列表</button>
+                <header class="unified-contact">
+                  <div>
+                    <h2 id="inbox-dialog-name" tabindex="-1">客户会话</h2>
+                    <p id="inbox-dialog-meta" class="inbox-meta"></p>
+                    <p id="lead-appointment-summary" class="unified-appointment-summary"></p>
+                    <button id="consult-context-jump" type="button" aria-controls="lead-detail" class="unified-context-jump">查看进度与预约</button>
+                  </div>
+                  <button id="inbox-dialog-pin" type="button" class="secondary">放到重点会话</button>
+                </header>
+                <div class="unified-detail-body">
+                  <section class="unified-chat" aria-label="聊天与回复">
+                    <h3 class="sr-only">聊天与回复</h3>
+                    <p id="inbox-dialog-notice" class="notice" role="status" hidden></p>
+                    <div class="inbox-history" tabindex="0" aria-label="聊天记录">
+                      <button id="inbox-older" type="button" class="secondary" hidden>加载更早消息</button>
+                      <div id="inbox-dialog-messages" class="inbox-chat"></div>
+                    </div>
+                    <section id="inbox-draft" class="inbox-draft" aria-label="回复与接手"></section>
+                    <details id="inbox-record-panel">
+                      <summary>记录客户新消息</summary>
+                      <form id="inbox-record-message">
+                        <label>客户原话<textarea name="note" maxlength="1500" rows="2" required></textarea></label>
+                        <button class="secondary" type="submit">保存客户消息</button>
+                      </form>
+                    </details>
+                  </section>
+                  <aside id="lead-detail" class="unified-context" aria-label="进度与预约" tabindex="-1"></aside>
+                </div>
+              </section>
+            </div>
+          </div>
+        <details id="customer-operations" class="customer-operations">
+          <summary>跟进工具</summary>
+          <div class="customer-operations-body">
+            <section class="assistant-start" aria-labelledby="assistant-start-heading">
+              <div>
+                <h2 id="assistant-start-heading">先试着回一条客户消息</h2>
+                <p>用现成的客户问题，看看助手会怎么回。</p>
+              </div>
+              <button id="open-assistant" type="button" class="primary">让助手做一件事</button>
+            </section>
+            <div class="metrics" aria-label="客户咨询汇总">
+              <div class="metric">待处理<strong id="pending-count">—</strong></div>
+              <div class="metric">已预约<strong id="scheduled-count">—</strong></div>
+              <div class="metric">已交付<strong id="complete-count">—</strong></div>
+            </div>
+            <p class="hint result-scope">汇总显示全部正式咨询。</p>
+            <details class="panel edit-panel" id="progress-panel">
+              <summary>问经营助手</summary>
+              <form id="progress-form">
+                <label>查询进度<input name="question" type="text" maxlength="240" required placeholder="比如，今天有哪些预约？"></label>
+                <div class="actions">
+                  <button type="submit" class="primary">查询</button>
+                  <button type="button" class="secondary" data-progress-example="这条咨询做到哪一步了">当前咨询</button>
+                  <button type="button" class="secondary" data-progress-example="哪些需要我处理">需要我处理</button>
+                  <button type="button" class="secondary" data-progress-example="今天有哪些预约">今日预约</button>
+                </div>
+                <p class="notice" role="status" hidden></p>
+              </form>
+              <div id="progress-result" aria-live="polite"></div>
+            </details>
+            <details class="panel edit-panel" id="followup-panel">
+              <summary>待跟进客户</summary>
+              <p class="hint">按约定回访和实际已发报价的记录生成建议，由你在原渠道处理。</p>
+              <details>
+                <summary>自动生成时间</summary>
+                <form id="followup-schedule-form">
+                  <label class="check"><input type="checkbox" name="enabled">周一至周五自动检查</label>
+                  <label>检查时间（北京时间）<input name="local_time" type="time" step="60" value="10:00" required></label>
+                  <button type="submit" class="secondary">保存检查时间</button>
+                  <p id="followup-schedule-status" class="hint"></p>
+                  <p class="notice" role="status" hidden></p>
+                </form>
+              </details>
+              <button type="button" id="scan-followups" class="secondary">检查并生成跟进建议</button>
+              <p id="followup-notice" class="notice" role="status" hidden></p>
+              <div id="followup-list"></div>
+            </details>
+            <button type="button" class="secondary" id="go-to-outreach">核对公开需求</button>
+          </div>
+        </details>
+        </div>
+      </section>
+      <section id="view-outreach" class="outreach-view" hidden aria-labelledby="outreach-heading">
+        <div class="page-heading outreach-heading">
+          <h1 id="outreach-heading" tabindex="-1">公开需求首联</h1>
+          <button type="button" class="primary" id="outreach-add"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"></path></svg>录入公开需求</button>
+        </div>
+        <div class="outreach-toolbar">
+          <div class="outreach-segment" role="group" aria-label="记录范围">
+            <button type="button" data-outreach-scope="live" aria-pressed="true">正式记录</button>
+            <button type="button" data-outreach-scope="test" aria-pressed="false">演练记录</button>
+          </div>
+          <label class="outreach-period"><span class="sr-only">统计时间</span><select id="outreach-period"><option value="7">近 7 天</option><option value="30" selected>近 30 天</option><option value="all">全部时间</option></select></label>
+        </div>
+        <div class="outreach-counts" role="group" aria-label="按联系时间统计，可筛选需求记录">
+          <button type="button" data-outreach-stage="contacted" aria-pressed="false"><span>已联系</span><strong>—</strong></button>
+          <button type="button" data-outreach-stage="replied" aria-pressed="false"><span>有回复</span><strong>—</strong></button>
+          <button type="button" data-outreach-stage="qualified" aria-pressed="false"><span>有效回复</span><strong>—</strong></button>
+          <button type="button" data-outreach-stage="booked" aria-pressed="false"><span>曾确认预约</span><strong>—</strong></button>
+        </div>
+        <div class="outreach-list-heading">
+          <h2 id="outreach-list-heading" tabindex="-1">需求记录</h2>
+          <button type="button" id="outreach-clear" class="secondary" hidden>显示全部需求</button>
+        </div>
+        <p id="outreach-notice" class="notice" role="status" hidden></p>
+        <div id="outreach-list" aria-labelledby="outreach-list-heading"></div>
+        <div id="outreach-pagination" class="actions" hidden>
+          <button type="button" class="secondary" id="outreach-previous">上一页</button>
+          <button type="button" class="secondary" id="outreach-next">下一页</button>
+        </div>
+        <dialog id="outreach-editor" aria-labelledby="outreach-editor-heading">
+          <div class="dialog-heading"><h2 id="outreach-editor-heading">录入公开需求</h2><button type="button" class="secondary" data-close>关闭</button></div>
+                <form id="outreach-form">
+                  <label>公开原帖链接<input name="source_url" type="url" maxlength="600" required></label>
+                  <label>需求摘要<textarea name="demand" rows="2" maxlength="600" required placeholder="仅记录业务需求，省略姓名、电话和账号"></textarea></label>
+                  <label>可提供的服务<input name="service" maxlength="120" required></label>
+                  <label>想问的一个问题（可选）<input name="next_question" maxlength="150" placeholder="如，您希望在哪个城区拍摄？"></label>
+                  <label>需求有效期（北京时间）<input name="valid_until" type="datetime-local" required></label>
+                  <label class="check"><input type="checkbox" name="invited">原帖明确邀请服务方回应</label>
+                  <label class="check"><input type="checkbox" name="channel_allows">平台允许在原入口回应</label>
+                  <label class="check"><input type="checkbox" name="service_fits">我已核对服务符合对方的需求</label>
+                  <div class="actions">
+                    <button type="submit" class="primary">保存核对结果</button>
+                  </div>
+                  <p class="notice" role="status" hidden></p>
+                </form>
+        </dialog>
+      </section>
+      <section id="view-customers" hidden aria-labelledby="customers-heading">
+        <div class="page-heading operations-heading">
+          <h1 id="customers-heading">客户档案</h1>
+          <div class="actions operations-actions">
+            <button class="secondary" type="button" id="customers-export"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12m-4-4 4 4 4-4M5 16v4h14v-4"></path></svg>导出 Excel</button>
+            <button class="primary" type="button" id="customer-view-new"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>新建表格</button>
+          </div>
+        </div>
+        <div class="panel operations-sheet">
+          <div class="customer-views" id="customer-views" role="group" aria-label="客户表格"></div>
+          <form class="customer-filters" id="customer-filters" aria-label="筛选客户">
+            <label><span class="sr-only">搜索客户</span><input type="search" name="q" maxlength="120" placeholder="搜索客户"></label>
+            <label><span class="sr-only">预约状态</span><select name="appointment"><option value="">预约状态</option></select></label>
+            <label><span class="sr-only">预约意向</span><select name="booking_intent"><option value="">预约意向</option></select></label>
+            <label><span class="sr-only">复约意向</span><select name="rebooking_intent"><option value="">复约意向</option></select></label>
+            <details class="customer-more-filters"><summary>更多筛选</summary><div>
+              <label><span class="sr-only">跟进进度</span><select name="status"><option value="">跟进进度</option></select></label>
+              <label><span class="sr-only">渠道</span><select name="source"><option value="">渠道</option></select></label>
+              <label><span class="sr-only">优先级</span><select name="priority"><option value="">优先级</option></select></label>
+              <label><span class="sr-only">记录范围</span><select name="scope"><option value="">全部记录</option><option value="live">正式记录</option><option value="test">演练记录</option></select></label>
+            </div></details>
+            <button type="button" id="customer-clear-filters" class="operations-text" hidden>清除筛选</button>
+            <button type="button" id="customer-remove-view" class="operations-text" hidden>移除表格</button>
+          </form>
+          <p id="customers-notice" class="notice operations-notice" role="status" hidden></p>
+          <div class="table-scroll operations-table-wrap" tabindex="0" role="region" aria-label="客户档案表格区域">
+            <table class="operations-table" aria-label="客户档案表">
+              <thead><tr><th scope="col">客户</th><th scope="col">预约状态</th><th scope="col">预约意向</th><th scope="col">客户偏好</th><th scope="col">沟通偏好</th><th scope="col">复约意向</th><th scope="col">下次预约</th><th scope="col">跟进进度</th></tr></thead>
+              <tbody id="customer-rows"></tbody>
+            </table>
+          </div>
+          <footer class="customer-pagination">
+            <span id="customer-count" aria-live="polite"></span>
+            <div class="actions">
+              <button type="button" id="customer-prev" class="secondary" disabled>上一页</button>
+              <button type="button" id="customer-next" class="secondary" disabled>下一页</button>
+            </div>
+          </footer>
+        </div>
+      </section>
+
+      <section id="view-calendar" hidden aria-labelledby="calendar-heading">
+        <div class="page-heading operations-heading">
+          <h1 id="calendar-heading">日历</h1>
+          <button class="primary operations-icon-button" type="button" id="calendar-add"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>新建日程</button>
+        </div>
+        <p id="calendar-notice" class="notice" role="status" hidden></p>
+        <div class="calendar-layout">
+          <section class="panel operations-calendar" aria-labelledby="calendar-month">
+            <div class="calendar-toolbar">
+              <div class="calendar-navigation">
+                <button type="button" class="secondary" id="calendar-prev" aria-label="上个月"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 7-5 5 5 5"></path></svg></button>
+                <button type="button" class="secondary" id="calendar-next" aria-label="下个月"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 7 5 5-5 5"></path></svg></button>
+              </div>
+              <h2 id="calendar-month" aria-live="polite"></h2>
+              <button type="button" class="secondary" id="calendar-today">今天</button>
+            </div>
+            <div class="calendar-weekdays" aria-hidden="true"><span>周一</span><span>周二</span><span>周三</span><span>周四</span><span>周五</span><span>周六</span><span>周日</span></div>
+            <div id="calendar-grid" class="calendar-grid" role="group" aria-label="选择日期"></div>
+            <div class="calendar-legend"><span data-kind="appointment">客户预约</span><span data-kind="manual">自定日程</span><small>北京时间</small></div>
+          </section>
+          <section class="panel calendar-agenda" aria-labelledby="calendar-day">
+            <h2 id="calendar-day"></h2>
+            <ol id="calendar-agenda" class="calendar-events"></ol>
+          </section>
+        </div>
+      </section>
+
+      <section id="view-service" hidden>
+        <div class="page-heading"><h1>服务与发布</h1><a class="secondary button-link" href="/">查看服务页</a></div>
+        <div class="editing-grid">
+          <section class="panel edit-panel">
+            <h2>服务草稿</h2>
+            <div id="service-config-draft" hidden>
+              <button type="button" id="copy-config-draft" class="secondary">载入已确认的配置草稿</button>
+            </div>
+            <form id="service-form">
+              <label>服务名称<input name="title" required maxlength="160"></label>
+              <label>服务说明<textarea name="summary" rows="3" required maxlength="2000"></textarea></label>
+              <label>适合谁<textarea name="audience" rows="2" required maxlength="1000"></textarea></label>
+              <label>交付内容<textarea name="deliverable" rows="3" required maxlength="2000"></textarea></label>
+              <div class="form-grid">
+                <label>时长（分钟）<input type="number" name="duration" min="5" max="480" required></label>
+                <label>费用<input name="price" required maxlength="160"></label>
+              </div>
+              <div class="actions">
+                <button class="primary" type="submit">保存草稿</button>
+                <button id="publish-service" class="secondary" type="button">发布已保存草稿</button>
+                <button id="unpublish-service" class="secondary" type="button">撤回服务</button>
+              </div>
+            </form>
+          </section>
+          <section class="panel edit-panel" id="service-public"><h2>当前公开版本</h2><p class="empty">正在读取服务。</p></section>
+        </div>
+      </section>
+      <section id="view-knowledge" hidden>
+        <div class="page-heading"><h1>业务知识库</h1><button id="open-graphic-library" type="button" class="secondary">图文素材库</button></div>
+        <details class="panel edit-panel" id="knowledge-search-panel">
+          <summary>查询已发布政策</summary>
+          <form id="knowledge-search-form">
+            <label>政策标题、编号或问题<input name="question" maxlength="240" required></label>
+            <label class="check"><input type="checkbox" name="semantic">标题未命中时尝试本机语义检索</label>
+            <button type="submit" class="secondary">查询依据</button>
+            <p class="notice" role="status" hidden></p>
+          </form>
+          <div id="knowledge-search-result" aria-live="polite"></div>
+        </details>
+        <div id="desk-knowledge"></div>
+      </section>
+      <section id="view-content" hidden>
+        <div id="content-workbench-heading" class="page-heading"><h1>内容工作台</h1><div class="actions"><button id="open-content-form" type="button" class="secondary">生成草稿</button><button id="open-graphic" type="button" class="primary">做图文</button></div></div>
+        <section id="graphic-studio" class="graphic-studio" aria-labelledby="graphic-heading" hidden>
+          <header class="graphic-heading">
+            <button id="graphic-back" class="graphic-link" type="button">返回内容</button>
+            <h2 id="graphic-heading" tabindex="-1">图文创作</h2>
+            <button id="graphic-history-toggle" class="secondary" type="button" aria-expanded="false">历史版本</button>
+          </header>
+          <nav class="graphic-steps" aria-label="创作步骤">
+            <button type="button" data-graphic-step="1" aria-current="step"><span>1</span>放素材</button>
+            <button type="button" data-graphic-step="2" disabled><span>2</span>挑参考</button>
+            <button type="button" data-graphic-step="3" disabled><span>3</span>看样板</button>
+          </nav>
+          <section id="graphic-history" aria-labelledby="graphic-history-label" class="graphic-history" hidden>
+            <h3 id="graphic-history-label">已保存的版本</h3>
+            <div id="graphic-history-list"></div>
+            <p class="notice" id="graphic-history-status" role="status" hidden></p>
+          </section>
+          <p id="graphic-global-status" class="notice" role="status" hidden></p>
+          <section data-graphic-pane="1" class="graphic-pane">
+            <h3 tabindex="-1">做什么图文</h3>
+            <div class="graphic-upload">
+              <label class="graphic-drop" id="graphic-drop" for="graphic-files">
+                <input class="sr-only" id="graphic-files" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+                <svg viewBox="0 0 24 24" width="37" height="37" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M7 17H6a4 4 0 0 1-.5-8A6.5 6.5 0 0 1 18 9.5a3.8 3.8 0 0 1 0 7.5h-1m-5 3v-9m-3 3 3-3-3-3"/></svg>
+                <strong>拖入照片，或点击上传</strong>
+                <small>最多 4 张，支持 JPG、PNG、WebP</small>
+              </label>
+              <div class="graphic-upload-actions">
+                <button id="graphic-library-toggle" type="button" class="graphic-link" aria-expanded="false">从素材库选</button>
+                <button id="graphic-demo" type="button" class="graphic-link">用示例试试</button>
+              </div>
+            </div>
+            <div id="graphic-asset-region" hidden>
+              <div class="graphic-row"><p id="graphic-asset-count"></p><button id="graphic-clear" type="button" class="graphic-link">清空素材</button></div>
+              <div id="graphic-assets" class="graphic-assets" aria-label="当前素材"></div>
+            </div>
+            <p class="notice" id="graphic-upload-status" role="status" hidden></p>
+            <section id="graphic-library" class="graphic-library" aria-label="素材库" hidden>
+              <p id="graphic-library-status" class="hint" role="status" hidden></p>
+              <div id="graphic-library-items" class="graphic-assets"></div>
+            </section>
+            <fieldset id="graphic-format" class="graphic-formats">
+              <legend>选择输出形式</legend>
+              <label><input type="radio" name="graphic-format" value="cover" checked><span><b class="graphic-format-icon graphic-format-cover" aria-hidden="true"><i></i></b>做一张封面</span></label>
+              <label><input type="radio" name="graphic-format" value="collage"><span><b class="graphic-format-icon graphic-format-collage" aria-hidden="true"><i></i><i></i><i></i></b>拼成一张图</span></label>
+              <label><input type="radio" name="graphic-format" value="pages"><span><b class="graphic-format-icon graphic-format-pages" aria-hidden="true"><i></i></b>做一组多页图</span></label>
+            </fieldset>
+            <div id="graphic-page-options" class="graphic-inline" hidden>
+              <label>分页方式<select id="graphic-pages-mode"><option value="pages">独立多页</option><option value="strip">连续切页</option></select></label>
+              <label>制作张数<select id="graphic-page-count"><option value="2">2 张</option><option value="3">3 张</option><option value="4">4 张</option></select></label>
+            </div>
+            <label>写下你的需求（选填）<textarea id="graphic-brief" maxlength="500" rows="2" placeholder="例如，做一张咖啡店的图文封面，氛围自然干净。"></textarea></label>
+            <details class="graphic-details">
+              <summary>补充目标（选填）</summary>
+              <label>图文目的<select id="graphic-goal"><option value="inquiry">预约咨询</option><option value="visit">到店看看</option><option value="save">收藏分享</option><option value="buy">购买商品</option></select></label>
+            </details>
+            <div class="graphic-footer"><button id="graphic-continue" type="button" class="primary" disabled>挑参考</button></div>
+          </section>
+          <section data-graphic-pane="2" class="graphic-pane" hidden>
+            <h3 tabindex="-1">挑一个内容方向</h3>
+            <div class="graphic-tabs" aria-label="参考来源">
+              <button type="button" data-graphic-source="library" aria-pressed="true">看推荐</button>
+              <button type="button" data-graphic-source="search" aria-pressed="false">按一句话找</button>
+              <button type="button" data-graphic-source="reference" aria-pressed="false">我有参考</button>
+            </div>
+            <p id="graphic-advice" class="graphic-advice" role="status" hidden></p>
+            <form id="graphic-search" class="graphic-search" hidden>
+              <label>搜索描述<input id="graphic-query" type="search" maxlength="200" placeholder="例如，想找有杂志留白的餐厅拼图"></label>
+              <button type="submit" class="secondary">找网上参考</button>
+            </form>
+            <div id="graphic-reference-input" class="graphic-reference-input" hidden>
+              <label>上传参考截图<input id="graphic-reference-file" type="file" accept="image/jpeg,image/png,image/webp"></label>
+              <form id="graphic-reference-url-form" class="graphic-search">
+                <label>或粘贴公开链接<input id="graphic-reference-url" type="url" inputmode="url" maxlength="1800" placeholder="https://"></label>
+                <button type="submit" class="secondary">分析链接</button>
+              </form>
+            </div>
+            <p id="graphic-reference-status" class="notice" role="status" hidden></p>
+            <div id="graphic-references" class="graphic-ref-list"></div>
+            <div id="graphic-online-results" class="graphic-ref-list"></div>
+            <div class="graphic-footer graphic-footer-split">
+              <button id="graphic-return-source" type="button" class="secondary">返回素材</button>
+              <button id="graphic-more" type="button" class="secondary">
+                <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M20 10a8 8 0 1 0 0 4m0-4V5m0 5h-5"/></svg>换一批
+              </button>
+              <button id="graphic-generate" type="button" class="primary" disabled>用这个做样板</button>
+            </div>
+          </section>
+          <section data-graphic-pane="working" class="graphic-pane graphic-working" hidden>
+            <h3 tabindex="-1">正在做样板</h3>
+            <div class="graphic-working-stage"><div><div id="graphic-working-skeleton" class="graphic-skeleton" aria-hidden="true"></div><canvas id="graphic-working-cover" class="graphic-working-cover" width="900" height="1200" aria-label="已排好的封面" hidden></canvas></div><div>
+              <div class="graphic-working-line"><span class="graphic-spinner" aria-hidden="true"></span><strong id="graphic-progress" role="status"></strong></div>
+              <p class="hint" id="graphic-progress-detail"></p>
+              <button id="graphic-retry" type="button" class="secondary" hidden>重试这一步</button>
+            </div></div>
+            <div class="graphic-footer"><button id="graphic-leave" type="button" class="secondary">返回参考</button></div>
+          </section>
+          <section data-graphic-pane="3" class="graphic-pane" hidden>
+            <div class="graphic-row"><h3 tabindex="-1">看样板</h3><p id="graphic-preview-state" class="hint" aria-live="polite"></p></div>
+            <p class="hint graphic-credit" id="graphic-demo-credit" hidden>公开示例照片，来自不同来源，仅用于试排 · <a href="https://commons.wikimedia.org/wiki/File:Coffee_Cup_on_Modern_Table.jpg" target="_blank" rel="noopener noreferrer">Genaro35</a>、<a href="https://commons.wikimedia.org/wiki/File:Cafe_Interior_with_Coffee.jpg" target="_blank" rel="noopener noreferrer">Kavig624</a> · CC0</p>
+            <div class="graphic-preview-layout">
+              <div class="graphic-preview-board"><canvas id="graphic-cover" width="900" height="1200" aria-label="当前页样板"></canvas></div>
+              <div id="graphic-editor" class="graphic-editor">
+                <h4>文字样式</h4>
+                <label>封面标题<input id="graphic-title" maxlength="60"></label>
+                <label>副标题（选填）<input id="graphic-subtitle" maxlength="120"></label>
+                <label>字体与排法<select id="graphic-font"><option value="sans">清爽黑体</option><option value="serif">雅致宋体</option><option value="vertical">竖排标题</option><option value="arc">轻弧艺术字</option></select></label>
+                <details id="graphic-crop" class="graphic-details" hidden>
+                  <summary>调整照片取景</summary>
+                  <label>当前页的图框<select id="graphic-crop-slot"></select></label>
+                  <label>取景<select id="graphic-crop-mode"><option value="0">按版式默认</option><option value="1">居中填满</option><option value="2">优先保留左侧</option><option value="3">优先保留右侧</option><option value="4">优先保留上方</option><option value="5">优先保留下方</option></select></label>
+                </details>
+                <details class="graphic-details"><summary>编辑发布文案</summary><label>正文<textarea id="graphic-caption" maxlength="1500" rows="3"></textarea></label></details>
+                <details id="graphic-background-panel" class="graphic-details">
+                  <summary>试一个 AI 背景</summary>
+                  <div class="graphic-inline" id="graphic-background-controls" hidden>
+                    <label>背景风格<select id="graphic-background-style"><option value="paper">纸张纹理</option><option value="light">柔和光影</option><option value="solid">极简色块</option></select></label>
+                    <button class="secondary" id="graphic-background-generate" type="button">生成背景预览</button>
+                  </div>
+                  <p id="graphic-background-status" class="hint" role="status" hidden></p>
+                  <div id="graphic-background-comparison" hidden>
+                    <div class="graphic-prints">
+                      <figure><canvas id="graphic-background-original" width="900" height="1200"></canvas><figcaption>当前封面</figcaption></figure>
+                      <figure><canvas id="graphic-background-option" width="900" height="1200"></canvas><figcaption>加 AI 背景</figcaption></figure>
+                    </div>
+                    <div class="actions"><button id="graphic-background-keep" type="button" class="secondary">保留当前封面</button><button id="graphic-background-use" type="button" class="primary">用这个背景</button></div>
+                  </div>
+                  <button id="graphic-background-remove" type="button" class="graphic-link" hidden>移除 AI 背景</button>
+                </details>
+              </div>
+            </div>
+            <div id="graphic-variant-region" class="graphic-variant-region" hidden><h4>选择样板版本</h4><div id="graphic-variants" class="actions"></div></div>
+            <div class="graphic-row"><h4 id="graphic-page-heading">样板序列</h4><button id="graphic-reroll-page" type="button" class="graphic-link" hidden>只重做这一页</button></div>
+            <div id="graphic-render-pages" class="graphic-page-list" aria-labelledby="graphic-page-heading"></div>
+            <p id="graphic-save-status" class="notice" role="status" hidden></p>
+            <div class="graphic-footer graphic-footer-split">
+              <button id="graphic-new" type="button" class="graphic-link" hidden>回到当前样板</button>
+              <button id="graphic-download-copy" type="button" class="graphic-link" hidden>下载文案</button>
+              <button id="graphic-reroll" type="button" class="secondary">再做一个</button>
+              <button id="graphic-save" type="button" class="primary" disabled>保存并下载</button>
+            </div>
+          </section>
+        </section>
+        <div id="content-classic-tools">
+        <details id="content-plan-panel" class="panel edit-panel">
+          <summary>自动准备待审稿</summary>
+          <form id="content-plan-form">
+            <div class="form-grid">
+              <label>渠道<select name="channel">
+                <option value="douyin">抖音</option><option value="xiaohongshu">小红书</option>
+                <option value="wechat">微信</option><option value="wechat_video">视频号</option><option value="qq">QQ</option>
+              </select></label>
+              <label>参考内容<select name="template_id"></select></label>
+              <label>间隔（天）<input type="number" name="interval_days" min="1" max="90" value="7" required></label>
+              <label>下次准备时间（北京时间）<input type="datetime-local" name="next_run_at" required></label>
+            </div>
+            <label class="check"><input type="checkbox" name="enabled">启用此渠道计划</label>
+            <div class="actions">
+              <button type="submit" class="primary">保存计划</button>
+              <button id="run-content-plans" type="button" class="secondary">检查到期计划</button>
+            </div>
+            <p id="content-plan-summary" class="hint"></p>
+            <p class="notice" role="status" hidden></p>
+          </form>
+        </details>
+        <details id="content-queue-panel" class="panel edit-panel">
+          <summary>发布排期与异常</summary>
+          <div id="content-queue" aria-live="polite"></div>
+        </details>
+        <details id="content-analysis-panel" class="panel edit-panel">
+          <summary>分析参考内容</summary>
+          <form id="content-analysis-form" enctype="multipart/form-data">
+            <div class="form-grid">
+              <label>参考内容标题<input name="title" maxlength="160" required></label>
+              <label>来源链接（选填）<input name="source_url" type="url" maxlength="1200"></label>
+              <label>视频文件（选填）<input type="file" name="video" accept=".mp4,.mov,.mkv,.webm"></label>
+              <label>开场（选填）<input name="hook" maxlength="320"></label>
+              <label>结构（选填）<input name="structure" maxlength="640"></label>
+              <label>结尾行动（选填）<input name="cta" maxlength="320"></label>
+            </div>
+            <label>已确认的内容、字幕或用户反馈<textarea name="evidence" rows="3" required maxlength="4000"></textarea></label>
+            <div class="form-grid">
+              <label>观看数（选填）<input name="views" type="number" min="0"></label>
+              <label>点赞数（选填）<input name="likes" type="number" min="0"></label>
+              <label>评论数（选填）<input name="comments" type="number" min="0"></label>
+            </div>
+            <label class="check"><input type="checkbox" name="authorized" value="true" required>我有权使用这份资料</label>
+            <button type="submit" class="primary">生成观察和选题假设</button>
+            <p class="notice" role="status" hidden></p>
+          </form>
+          <div id="content-analysis-list" aria-live="polite"></div>
+        </details>
+        <div class="editing-grid">
+          <section class="panel edit-panel">
+            <h2>内容列表</h2>
+            <div id="content-list"></div>
+          </section>
+          <section class="panel edit-panel" id="content-detail" aria-label="内容详情"><p class="empty">选择一条内容查看详情。</p></section>
+        </div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <section id="knowledge-tools" class="panel edit-panel" hidden>
+    <h2>上传和审核资料</h2>
+    <form id="knowledge-form">
+      <div class="form-grid">
+        <label>资料文件<input type="file" name="file" accept=".txt,.md,.xlsx,.pdf,text/plain,text/markdown,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/pdf" required></label>
+        <label>资料范围<select name="visibility"><option value="internal">仅经营者可见</option><option value="public">可用于对外接待</option></select></label>
+      </div>
+      <p class="hint">支持 Excel .xlsx、文字型 PDF、UTF-8 的 Markdown 和纯文本。上传后可核对条目和出处，确认发布后才用于接待。</p>
+      <details class="knowledge-format">
+        <summary>查看可解析的资料格式</summary>
+        <p class="hint">Excel 价目表使用「类别、编号、名称、价格（元）、适用条件、说明」六列。类别填「套餐」，价格填固定金额。</p>
+        <pre>套餐 | solo-outdoor | 单人外景写真 | 599 | 单人工作日下午 | 拍摄约 60 分钟
+须知 | raw-photos | 原片政策 | 交付精修照片，原片另行确认
+须知 | reschedule | 改期政策 | 请先联系经营者确认新档期</pre>
+        <p class="hint">PDF 须知最多 2 MiB、12 页。请用可选中文字的单列文档，按上面的「须知」格式每行写一条，标题可用「摄影预约须知」。上传后可逐页核对。扫描件可转录为纯文本后上传。</p>
+        <p class="hint">同名文件用于上传新版本。</p>
+      </details>
+      <div class="actions"><button class="primary" type="submit">上传并查看解析</button></div>
+      <p class="notice" role="alert" hidden></p>
+    </form>
+    <p id="knowledge-status" class="notice" role="status" hidden></p>
+    <div id="knowledge-list" class="knowledge-list"></div>
+  </section>
+  <dialog id="reply-usage-dialog" aria-labelledby="reply-usage-heading">
+    <div class="dialog-heading">
+      <h2 id="reply-usage-heading">草稿复盘</h2>
+      <button type="button" class="secondary" data-close>关闭</button>
+    </div>
+    <div class="reply-usage-tools">
+      <div role="group" aria-label="审核记录范围">
+        <button type="button" data-usage-scope="live" aria-pressed="true">正式</button>
+        <button type="button" data-usage-scope="test" aria-pressed="false">演练</button>
+      </div>
+      <span class="hint">近 30 天 · 北京时间</span>
+    </div>
+    <p id="reply-usage-status" role="status" class="hint"></p>
+    <button type="button" class="secondary" id="reply-usage-retry" hidden>重新读取</button>
+    <div id="reply-usage-results"></div>
+  </dialog>
+  <dialog id="customer-view-dialog" aria-labelledby="customer-view-heading">
+    <div class="dialog-heading"><h2 id="customer-view-heading">新建客户表格</h2><button type="button" class="secondary" data-close>取消</button></div>
+    <form id="customer-view-form">
+      <label>表格名称<input name="name" required maxlength="50" placeholder="例如，微信待跟进"></label>
+      <div class="form-grid">
+        <label>预约状态<select name="appointment"><option value="">全部预约状态</option></select></label>
+        <label>预约意向<select name="booking_intent"><option value="">全部预约意向</option></select></label>
+        <label>复约意向<select name="rebooking_intent"><option value="">全部复约意向</option></select></label>
+        <label>业务进度<select name="status"><option value="">全部进度</option></select></label>
+        <label>渠道<select name="source"><option value="">全部渠道</option></select></label>
+        <label>优先级<select name="priority"><option value="">全部优先级</option></select></label>
+        <label>记录范围<select name="scope"><option value="">全部记录</option><option value="live">正式记录</option><option value="test">演练记录</option></select></label>
+        <label>搜索词（选填）<input name="q" type="search" maxlength="120"></label>
+      </div>
+      <p class="hint">客户状态变化后，表格会按保存的条件自动更新。</p>
+      <p class="notice" role="alert" hidden></p>
+      <div class="actions"><button type="submit" class="primary">保存表格</button></div>
+    </form>
+  </dialog>
+  <dialog id="customer-detail-dialog" aria-labelledby="customer-detail-heading">
+    <div class="dialog-heading"><h2 id="customer-detail-heading"></h2><button type="button" class="secondary" data-close>关闭</button></div>
+    <div id="customer-detail-fields"></div>
+  </dialog>
+  <dialog id="calendar-event-dialog" aria-labelledby="calendar-event-heading">
+    <div class="dialog-heading"><h2 id="calendar-event-heading">新建日程</h2><button type="button" class="secondary" data-close>关闭</button></div>
+    <form id="calendar-event-form">
+      <label>标题<input name="title" required maxlength="120" placeholder="例如，外出拍摄"></label>
+      <label class="schedule-option"><input type="checkbox" name="all_day">全天</label>
+      <div class="form-grid">
+        <label>开始日期<input name="start_date" type="date" required></label>
+        <label id="calendar-start-time">开始时间<input name="start_time" type="time" required></label>
+        <label>结束日期<input name="end_date" type="date" required></label>
+        <label id="calendar-end-time">结束时间<input name="end_time" type="time" required></label>
+      </div>
+      <label>备注（选填）<textarea name="notes" rows="2" maxlength="1000"></textarea></label>
+      <div><label class="schedule-option"><input type="checkbox" name="blocks_time" checked>占用预约档期</label><p class="hint">开启后，这段时间不能再确认客户预约。标题和备注仅在工作台显示。</p></div>
+      <p class="notice" role="alert" hidden></p>
+      <div class="actions"><button type="submit" class="primary">保存日程</button><button type="button" class="secondary" id="calendar-remove" hidden>删除日程</button></div>
+    </form>
+  </dialog>
+  <dialog id="profile-dialog" aria-labelledby="profile-heading">
+    <div class="profile-header">
+      <div>
+        <p id="profile-step-label" class="profile-step-label" hidden></p>
+        <h2 id="profile-heading" tabindex="-1">让助手做一件事</h2>
+        <p id="profile-description" class="hint" hidden></p>
+      </div>
+      <button type="button" class="secondary" data-close>关闭</button>
+    </div>
+    <form id="profile-form">
+      <section id="profile-step-info" class="profile-step" hidden>
+        <div class="form-grid">
+          <label>姓名或网名<input name="name" maxlength="100" autocomplete="nickname" placeholder="如，小林摄影" required></label>
+          <label>联系方式（选填）<input name="contact" maxlength="180" placeholder="微信号、手机号或邮箱"></label>
+        </div>
+        <fieldset class="profile-fields">
+          <legend>业务场景</legend>
+          <details id="profile-scenes" class="profile-select">
+            <summary id="profile-scenes-label">选择业务场景（可多选）</summary>
+            <div id="profile-scene-options" class="profile-choice-grid"></div>
+          </details>
+          <details id="profile-notes" class="profile-disclosure">
+            <summary>补充业务场景（选填）</summary>
+            <textarea name="scene_notes" aria-label="补充业务场景" rows="2" maxlength="1200" placeholder="如，主要接外景写真，咨询大多来自微信。"></textarea>
+          </details>
+        </fieldset>
+        <div class="actions">
+          <button id="profile-save" class="primary" type="submit">保存个人信息</button>
+        </div>
+      </section>
+      <section id="profile-step-pick" class="profile-step profile-goals" aria-label="选择任务" hidden>
+        <button class="profile-goal profile-goal-recommended" type="button" data-profile-goal="reply" aria-labelledby="profile-goal-reply" aria-describedby="profile-goal-reply-hint">
+          <span id="profile-goal-reply">回客户</span><small class="profile-recommendation" aria-hidden="true">建议先试</small>
+          <small id="profile-goal-reply-hint">拿一句客户常问的话，试写一条回复。</small>
+        </button>
+        <button class="profile-goal" type="button" data-profile-goal="content" aria-labelledby="profile-goal-content" aria-describedby="profile-goal-content-hint">
+          <span id="profile-goal-content">做内容</span>
+          <small id="profile-goal-content-hint">根据你的业务，写一份图文或短视频草稿。</small>
+        </button>
+        <button class="profile-goal" type="button" data-profile-goal="acquisition" aria-labelledby="profile-goal-acquisition" aria-describedby="profile-goal-acquisition-hint">
+          <span id="profile-goal-acquisition">找客户</span>
+          <small id="profile-goal-acquisition-hint">试写开场白，或从已有咨询中找待跟进的客户。</small>
+        </button>
+      </section>
+      <section id="profile-step-task" class="profile-step" aria-label="试做任务" hidden>
+        <p id="profile-task-summary" class="profile-task-summary preserve" aria-live="polite"></p>
+        <div id="profile-question" class="profile-question" hidden>
+          <label id="profile-sample-question">行业示例<select name="sample_question"></select></label>
+          <label id="profile-custom-question" hidden>你的客户问题<textarea name="custom_question" maxlength="500" rows="3" placeholder="例如，周六下午能约拍吗？"></textarea></label>
+          <button type="button" id="profile-change-question" class="profile-quiet">填写自己的问题</button>
+        </div>
+        <div class="actions profile-task-actions">
+          <button type="button" id="profile-run" class="primary">试一下</button>
+          <button type="button" class="profile-quiet" data-profile-nav="pick">换件事</button>
+        </div>
+        <details id="profile-adjust" class="profile-optional">
+          <summary>调整选项</summary>
+          <div class="profile-option-fields">
+            <select name="goal" aria-label="试用任务" hidden>
+              <option value="">暂未选择</option>
+              <option value="reply">回客户</option>
+              <option value="content">做内容</option>
+              <option value="acquisition">找客户</option>
+            </select>
+            <div class="form-grid">
+              <label id="profile-platform">首选体验平台<select name="channel"><option value="undecided">先在工作台体验</option></select></label>
+              <div class="profile-estimate"><span>预计实现时间</span><output id="profile-estimate">选好任务后自动显示</output></div>
+            </div>
+            <label id="profile-trial-scene" hidden>这次先试哪个场景<select name="trial_scene"></select></label>
+            <div id="profile-content" class="profile-task" aria-label="内容体验" hidden>
+              <label>草稿形式<select name="content_format">
+                <option value="graphic">图文草稿</option><option value="video">短视频草稿</option>
+              </select></label>
+              <div class="actions"><button type="button" class="secondary" data-profile-action="analyze">分析热门内容</button></div>
+            </div>
+            <div id="profile-reply" class="profile-task" aria-label="回复体验" hidden>
+              <label>回复风格<select name="reply_style">
+                <option value="warm">亲切自然</option><option value="concise">简短直接</option><option value="professional">专业稳重</option>
+              </select></label>
+            </div>
+            <div id="profile-acquisition" class="profile-task" aria-label="获客体验" hidden>
+              <div class="form-grid profile-acquisition-fields">
+                <fieldset class="profile-fields">
+                  <legend>想找哪类客户</legend>
+                  <details id="profile-customers" class="profile-select">
+                    <summary id="profile-customers-label">选择客户类型（可多选）</summary>
+                    <div id="profile-customer-options" class="profile-choice-grid"></div>
+                  </details>
+                </fieldset>
+                <label>获客风格<select name="acquisition_style">
+                  <option value="consultative">先了解需求</option><option value="case_example">先给参考案例</option><option value="direct">直接说能帮什么</option>
+                </select></label>
+              </div>
+              <div class="actions">
+                <button type="button" class="secondary" data-profile-action="followup">找出值得跟进的客户</button>
+                <button type="button" class="secondary" id="open-outreach">核对公开需求</button>
+              </div>
+              <p class="hint">助手会从已有咨询里检查到期回访和已报价未回复的客户。</p>
+            </div>
+            <div class="actions">
+              <button type="button" id="profile-save-preferences" class="profile-quiet">保存常用偏好</button>
+              <p id="profile-preference-status" class="hint" role="status" hidden></p>
+            </div>
+          </div>
+        </details>
+        <details id="profile-knowledge" class="profile-optional">
+          <summary>使用自己的业务资料</summary>
+          <div class="profile-option-fields">
+            <label id="profile-dropzone" class="profile-dropzone" for="profile-files">
+              <input id="profile-files" type="file" class="sr-only" accept=".md,.txt,.xlsx,.pdf" multiple>
+              <span>拖文件到这里，或<span class="profile-link">选择文件</span></span>
+              <small>支持 Excel、文字版 PDF、Markdown 和 TXT</small>
+            </label>
+            <label class="check profile-share" title="上传后先核对条目，再确认能否用于回复"><input type="checkbox" name="share_files">允许审核通过的资料用于客户回复</label>
+            <p class="notice" id="profile-upload-status" role="status" hidden></p>
+            <div class="profile-files" id="profile-file-list"></div>
+          </div>
+        </details>
+      </section>
+      <section id="profile-step-result" class="profile-step" aria-label="试用结果" hidden>
+        <div id="profile-result" class="profile-result" tabindex="-1" aria-live="polite" hidden></div>
+        <div class="actions profile-result-nav">
+          <button type="button" class="profile-quiet" data-profile-nav="task">返回试做</button>
+          <button type="button" class="profile-quiet" data-profile-nav="pick">换件事</button>
+        </div>
+      </section>
+      <p class="notice" id="profile-status" role="status" hidden></p>
+    </form>
+  </dialog>
+  <dialog id="simulation-dialog" aria-labelledby="simulation-heading" aria-describedby="simulation-hint">
+    <div class="dialog-heading">
+      <h2 id="simulation-heading">模拟客户</h2>
+      <div class="actions">
+        <button id="simulation-reset" type="button" class="lead-utility">重新开始</button>
+        <button type="button" data-close class="secondary">关闭</button>
+      </div>
+    </div>
+    <p class="hint" id="simulation-hint">仅供演练，不会发给客户，也不会创建咨询或预约。</p>
+    <div id="simulation-sample">
+      <button type="button" class="secondary">填入示例</button>
+      <p>能保证出片吗？我要特别牛逼的，别像游客照。</p>
+    </div>
+    <div id="simulation-log" class="inbox-chat" role="log" aria-label="模拟对话" tabindex="0" hidden></div>
+    <form id="simulation-form" autocomplete="off">
+      <label class="check"><input id="simulation-model" type="checkbox">模型辅助拟稿（仅本机可带入前两句拍摄需求）</label>
+      <textarea id="simulation-message" aria-label="模拟客户消息" rows="2" placeholder="输入客户可能会说的话" required></textarea>
+      <p id="simulation-notice" class="notice" role="status" hidden></p>
+      <div class="actions">
+        <small id="simulation-progress"></small>
+        <button type="submit" class="primary">看助手怎么回</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="lead-dialog" aria-labelledby="new-lead-heading">
+    <div class="dialog-heading"><h2 id="new-lead-heading">录入客户咨询</h2><button type="button" data-close class="secondary">关闭</button></div>
+    <form id="lead-form">
+      <p id="lead-original-consultation" class="hint" hidden></p>
+      <label>联系方式<input name="contact" required maxlength="180"></label>
+      <label>客户问了什么<textarea name="scenario" rows="3" required maxlength="2000"></textarea></label>
+      <label>客户想达到什么结果（选填）<input name="goal" maxlength="1000"></label>
+      <div class="form-grid">
+        <label>在哪里收到咨询<select name="source" id="lead-source"></select></label>
+        <label>客户希望的时间（选填）<input name="preferred_time" maxlength="180"></label>
+      </div>
+      <label>对应内容编号（选填）<input name="content_id" maxlength="120"></label>
+      <label id="lead-origin-ref">原消息或作品编号（选填）<input name="origin_ref" placeholder="如视频编号或聊天编号" maxlength="600"></label>
+      <label class="check"><input type="checkbox" name="is_test">这是一条测试线索</label>
+      <button class="primary" type="submit">保存客户咨询</button>
+      <p class="notice" role="alert" hidden></p>
+    </form>
+  </dialog>
+  <dialog id="action-dialog" aria-labelledby="action-heading">
+    <div class="dialog-heading"><h2 id="action-heading"></h2><button type="button" data-close class="secondary">关闭</button></div>
+    <form id="action-form">
+      <div id="action-fields"></div>
+      <button class="primary" type="submit">确认</button>
+      <p class="notice" role="alert" hidden></p>
+    </form>
+  </dialog>
+  <dialog id="content-dialog" aria-labelledby="new-content-heading">
+    <div class="dialog-heading"><h2 id="new-content-heading">生成内容草稿</h2><button type="button" data-close class="secondary">关闭</button></div>
+    <form id="content-form">
+      <p id="content-analysis-source" class="hint" hidden></p>
+      <div class="form-grid">
+        <label>发布渠道<select name="channel" required><option value="douyin">抖音</option><option value="xiaohongshu">小红书</option><option value="wechat">微信群或朋友圈</option><option value="qq">QQ 动态</option><option value="wechat_video">微信视频号</option></select></label>
+        <label>标题<input name="title" required maxlength="180"></label>
+      </div>
+      <label>选题<input name="topic" required maxlength="300" placeholder="如，剪片时如何接住客户的报价咨询"></label>
+      <label>经营者画像<input name="audience" required maxlength="400" placeholder="如，独立剪辑师，交付时不便回私信"></label>
+      <label>客户画像<input name="customer_profile" required maxlength="400" placeholder="如，小企业市场同事，需要两周内交付宣传片"></label>
+      <label>场景与行为假设<textarea name="scene" rows="2" required maxlength="1000" placeholder="如，客户看到交付步骤和素材清单后，才愿意进一步问价"></textarea></label>
+      <label>可公开的依据<textarea name="proof" rows="2" required maxlength="1000" placeholder="如，经脱敏的真实流程或明确标注的演示"></textarea></label>
+      <label>希望受众下一步做什么<input name="cta" required maxlength="400" placeholder="如，用站内入口提交一个具体问题"></label>
+      <button class="primary" type="submit">生成草稿</button>
+      <p class="notice" role="alert" hidden></p>
+    </form>
+  </dialog>
+</body>
+</html>

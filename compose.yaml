@@ -1,0 +1,19 @@
+name: business-desk
+services:
+  db:
+    image: ${DESK_POSTGRES_IMAGE:-postgres:17-alpine}
+    environment:
+      POSTGRES_DB: desk
+      POSTGRES_USER: desk
+      POSTGRES_PASSWORD: ${DESK_DB_PASSWORD:?set DESK_DB_PASSWORD}
+    ports:
+      - "127.0.0.1:${DESK_DB_PORT:-55432}:5432"
+    volumes:
+      - desk_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -q -U desk -d desk"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+volumes:
+  desk_data:

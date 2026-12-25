@@ -1,0 +1,83 @@
+
+.unified-desk {
+  display: grid;
+  grid-template-columns: minmax(272px, 26%) minmax(0, 1fr);
+  min-height: 635px;
+}
+.unified-list { min-width: 0; border-right: 1px solid var(--line); }
+.unified-list-head { display: grid; gap: 10px; padding: 16px 14px 12px; }
+.unified-list-head .inbox-search { width: 100%; }
+.unified-list-head .inbox-filters { margin: 0; gap: 4px; flex-wrap: wrap; }
+.unified-list-head .inbox-filters button { min-height: 32px; padding: 4px 7px; font-size: .79rem; }
+.unified-focus { padding: 6px 14px 8px; border-block: 1px solid var(--line); }
+.unified-focus > summary { color: var(--blue); cursor: pointer; font-size: .86rem; font-weight: 600; }
+.unified-focus .inbox-cards { grid-template-columns: minmax(0, 1fr); margin: 5px 0 4px; }
+.unified-focus .inbox-focus-tabs { display: flex; flex-wrap: wrap; gap: 4px; padding-top: 5px; }
+.unified-focus .inbox-focus-tab { min-height: 31px; }
+.unified-focus .inbox-card { min-height: 0; padding: 10px; }
+.unified-focus .inbox-card:not([data-mobile-selected="true"]) { display: none; }
+.unified-list-scroll { max-height: min(69vh, 760px); overflow-y: auto; overscroll-behavior: contain; }
+.unified-list-scroll .notice, .unified-list-scroll .inbox-empty { margin: 9px 13px; }
+.unified-list-scroll .inbox-more { margin: 9px 14px 12px; }
+.unified-list #inbox-list { gap: 0; }
+.unified-list #inbox-list li + li { border-top: 1px solid #ecf0f6; }
+.unified-list #inbox-list .inbox-row {
+  grid-template-columns: 33px minmax(0, 1fr) minmax(0, max-content);
+  grid-template-rows: auto auto auto;
+  column-gap: 8px;
+  row-gap: 4px;
+  min-height: 94px;
+  padding: 10px 11px;
+  border: 0;
+  border-left: 3px solid transparent;
+  border-radius: 0;
+}
+.unified-list #inbox-list .inbox-row:hover { background: #f4f8fe; }
+.unified-list #inbox-list .inbox-row[aria-current="true"] { border-left-color: var(--blue); background: #eaf2fd; }
+.unified-list .inbox-row:focus-visible { outline-offset: -3px; }
+.unified-list .inbox-row .inbox-avatar { grid-area: 1 / 1; align-self: start; width: 32px; height: 32px; }
+.unified-list .inbox-row .inbox-person { grid-area: 1 / 2; }
+.unified-list .inbox-row > .inbox-priority { grid-area: 1 / 3; justify-items: end; text-align: right; align-self: start; }
+.unified-list .inbox-row > .inbox-priority .inbox-priority-reason { display: none; }
+.unified-list .inbox-row .inbox-row-preview { grid-area: 2 / 2 / auto / -1; }
+.unified-list .inbox-row .inbox-handling { grid-area: 3 / 2; display: flex; flex-wrap: wrap; gap: 3px 6px; }
+.unified-list .inbox-row .inbox-time { grid-area: 3 / 3; align-self: end; font-size: .72rem; }
+.unified-detail { min-width: 0; }
+.unified-prompt { display: grid; min-height: 100%; place-content: center; padding: 30px; color: var(--muted); text-align: center; }
+.unified-contact { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px 13px; padding: 16px 17px; border-bottom: 1px solid var(--line); }
+.unified-contact h2 { font-size: 1.45rem; overflow-wrap: anywhere; }
+.unified-contact .secondary { flex-shrink: 0; }
+.unified-appointment-summary, .unified-context-jump { display: none; }
+.unified-detail-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(245px, 33%); align-items: start; gap: 13px; padding: 14px; }
+.unified-chat { display: grid; gap: 10px; min-width: 0; }
+.unified-chat .inbox-history { max-height: min(42vh, 440px); min-height: 220px; }
+.unified-chat .inbox-chat .inbox-bubble { overflow-wrap: anywhere; }
+.unified-chat #inbox-record-panel { padding: 3px 0; }
+.unified-chat .inbox-channel { align-items: center; }
+.inbox-draft-controls { display: flex; flex-wrap: wrap; gap: 7px 12px; align-items: center; }
+.inbox-draft-controls > p { flex-basis: 100%; }
+.inbox-draft-controls details[open] { flex-basis: 100%; }
+.inbox-draft-controls details[open] > .hint { margin-top: 5px; }
+.unified-context { scroll-margin-top: 12px; }
+.unified-back { display: none; }
+#consult-workspace > .customer-operations { margin-top: 13px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); }
+#consult-workspace > .customer-operations > summary { width: auto; padding: 11px 16px; color: var(--ink); font-weight: 600; }
+#consult-workspace .customer-operations-body { padding: 3px 16px 16px; }
+@media (max-width: 1120px) {
+  .unified-detail-body { grid-template-columns: minmax(0, 1fr); }
+  .unified-appointment-summary:not(:empty) { display: block; margin-top: 5px; font-size: .86rem; }
+  .unified-context-jump { display: inline-block; margin-top: 5px; padding: 0; border: 0; background: none; color: var(--blue); font-size: .85rem; text-decoration: underline; text-underline-offset: 3px; }
+}
+@media (max-width: 820px) {
+  .unified-desk { grid-template-columns: minmax(0, 1fr); min-height: 280px; }
+  .unified-desk[data-panel="list"] .unified-detail,
+  .unified-desk[data-panel="detail"] .unified-list { display: none; }
+  .unified-list { border-right: 0; }
+  .unified-list-scroll { max-height: none; }
+  .unified-back { display: inline-flex; margin: 10px 12px 0; }
+  .unified-contact { padding: 11px 13px; }
+  .unified-contact .secondary { padding-inline: 7px; font-size: .83rem; }
+  .unified-detail-body { padding: 10px; }
+  .unified-chat .inbox-history { min-height: 150px; }
+}
+

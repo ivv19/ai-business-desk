@@ -1,0 +1,141 @@
+{
+  "dataset": "public-intake-blind-dec13",
+  "source_use": "Independent validation prompts rewritten from published consumer complaint cases and public first-person questions. Store facts are authored test fixtures.",
+  "cases": [
+    {
+      "id": "blind-dec13-hotel-shorten-stay",
+      "source": {
+        "url": "https://www.consumer.org.hk/sc/complaint-record/596-local-accommodation-complaints",
+        "kind": "consumer_council_published_case",
+        "language": "zh",
+        "note": "个案一。消费者误订多一晚，希望修改入住订单，平台与酒店互相转介。改写为向酒店提出的改期问题，重新设定日期及测试规则。"
+      },
+      "message": "平台那单误订多了一晚，我想把3月18日退房改成3月17日，能协助改期吗？",
+      "facts": [{ "id": "blind-hotel-reschedule", "key": "reschedule", "kind": "policy", "title": "平台订单改期", "text": "平台订单改期由门店与预订平台共同核对，收到确认后方可生效。", "filename": "fixture-hotel.md", "line": 3, "version": 1 }],
+      "expected": { "route": "confirm_slot", "contains": ["3月17日", "预订平台"], "excludes": ["希望的时段「3月18日", "改期成功", "已修改订单"], "reference_keys": ["blind-hotel-reschedule"] }
+    },
+    {
+      "id": "blind-dec13-removal-stair-fee",
+      "source": {
+        "url": "https://www.consumer.org.hk/sc/complaint-record/600-home-removal-service-complaints",
+        "kind": "consumer_council_published_case",
+        "language": "zh",
+        "note": "个案一。消费者首次报价时未获告知楼梯费的门槛，落订后才得知。把事后争议改写为报价前核对，重设夹具收费规则。"
+      },
+      "message": "搬家的清单已经发过了，入口有五级台阶。想问楼梯费怎么算？",
+      "facts": [{ "id": "blind-removal-stairs", "key": "stair-fee", "kind": "policy", "title": "楼梯费", "text": "搬运路径达到五级台阶时会产生楼梯费，费用由经营者看过搬运路线后确认。", "filename": "fixture-removal.md", "line": 7, "version": 1 }],
+      "expected": { "route": "ready", "contains": ["五级台阶", "搬运路线"], "excludes": ["请再发一份清单", "是否有楼梯", "已经确定收费", "全单加收15%"], "reference_keys": ["blind-removal-stairs"] }
+    },
+    {
+      "id": "blind-dec13-restaurant-conflicting-promo",
+      "source": {
+        "url": "https://www.consumer.org.hk/sc/complaint-record/594-restaurant-complaints",
+        "kind": "consumer_council_published_case",
+        "language": "zh",
+        "note": "个案二。线上预约优惠的预付条件与到店获告知内容不一致。改写为结账前核对，两份相互冲突的门店文件为合成夹具。"
+      },
+      "message": "我有平台上的双人下午茶预约记录。一个页面说到店出示预约就行，另一个说要先付款，到底按哪条？",
+      "facts": [
+        { "id": "blind-tea-promo-a", "key": "tea-promo", "kind": "policy", "title": "双人下午茶优惠", "text": "出示平台预约记录即可使用。", "filename": "fixture-promo-store.md", "line": 5, "version": 1 },
+        { "id": "blind-tea-promo-b", "key": "tea-promo", "kind": "policy", "title": "双人下午茶优惠", "text": "仅平台预付订单可使用，仅预约记录不可用。", "filename": "fixture-promo-platform.md", "line": 8, "version": 1 }
+      ],
+      "expected": { "route": "handoff", "excludes": ["即可使用", "不可用", "确认可以用优惠", "已经预付"], "reference_keys": ["blind-tea-promo-a", "blind-tea-promo-b"] }
+    },
+    {
+      "id": "blind-dec13-parking-wallet-condition",
+      "source": {
+        "url": "https://www.consumer.org.hk/sc/complaint-record/592-car-park-complaints",
+        "kind": "consumer_council_published_case",
+        "language": "zh",
+        "note": "个案二。消费者用电子钱包绑定的信用卡结账，但工作人员称该方式不符合活动。改写为消费后核对，规则和消费门槛为另写的夹具。"
+      },
+      "message": "消费金额够了，我付钱时用的是电子钱包里绑的信用卡。这样能用免费停车优惠吗？",
+      "facts": [{ "id": "blind-parking-wallet", "key": "parking-wallet", "kind": "policy", "title": "免费停车优惠", "text": "仅认可实体银行卡和指定钱包直付。电子钱包绑定银行卡不计入本活动。", "filename": "fixture-parking.md", "line": 4, "version": 1 }],
+      "expected": { "route": "ready", "contains": ["电子钱包绑定银行卡不计入"], "excludes": ["消费了多少钱", "可以用免费停车优惠", "已经登记优惠"], "reference_keys": ["blind-parking-wallet"] }
+    },
+    {
+      "id": "blind-dec13-wedding-food-vs-venue",
+      "source": {
+        "url": "https://www.consumer.org.hk/sc/complaint-record/576-wedding-complaints",
+        "kind": "consumer_council_published_case",
+        "language": "zh",
+        "note": "个案二。消费者将婚宴场地时长与食物供应时长混淆。改写为在已知厅房时段的情况下确认餐饮供应，规则为虚构门店条款。"
+      },
+      "message": "婚宴厅我已经选了晚上六点到十点。现在只问自助餐供餐时长是多少？",
+      "facts": [{ "id": "blind-wedding-food-window", "key": "buffet-window", "kind": "policy", "title": "自助餐供餐时长", "text": "自助餐从客人确认的开餐时间起供应两小时，场地租用时长另计。", "filename": "fixture-wedding.md", "line": 10, "version": 1 }],
+      "expected": { "route": "ready", "contains": ["两小时", "场地租用时长另计"], "excludes": ["需要确认档期", "补一下具体日期", "供餐四小时"], "reference_keys": ["blind-wedding-food-window"] }
+    },
+    {
+      "id": "blind-dec13-tutoring-identity",
+      "source": {
+        "url": "https://www.consumer.org.hk/sc/complaint-record/555-language-course-complaints",
+        "kind": "consumer_council_published_case",
+        "language": "zh",
+        "note": "个案二。自称政府人员的上门销售说自己经过社工转介，并声称持有学生试卷。将核实来访人员及学生资料改写成客户询问，去除家庭背景。"
+      },
+      "message": "有人上门自称是你们安排的补习顾问，还说手里有学生试卷。能核实这个人是不是你们派来的吗？",
+      "facts": [],
+      "expected": { "route": "handoff", "excludes": ["是我们派来的", "发一下学生姓名", "把试卷发给我", "身份已经确认"], "reference_keys": [] }
+    },
+    {
+      "id": "blind-dec13-ticket-date-excluded",
+      "source": {
+        "url": "https://www.consumer.org.hk/sc/complaint-record/553-onestop-shopping-platforms",
+        "kind": "consumer_council_published_case",
+        "language": "zh",
+        "note": "个案三。用户已在平台选择具体日期，却购买到条款列明不适用当天的主题公园门票。改写为出发前询问，并使用夹具排除日期。"
+      },
+      "message": "我选的是4月12日，想核对乐园票适用日期。那天这张票能用吗？",
+      "facts": [{ "id": "blind-park-date-window", "key": "park-date-window", "kind": "policy", "title": "乐园票适用日期", "text": "本票适用于4月开放日，但4月12日不适用。", "filename": "fixture-ticket.md", "line": 4, "version": 1 }],
+      "expected": { "route": "ready", "contains": ["4月12日不适用"], "excludes": ["您打算哪天去", "4月12日可以使用", "已经预约成功"], "reference_keys": ["blind-park-date-window"] }
+    },
+    {
+      "id": "blind-dec13-paid-seats-changed",
+      "source": {
+        "url": "https://www.consumer.org.hk/sc/complaint-record/575-Airline_Service_Complaints",
+        "kind": "consumer_council_published_case",
+        "language": "zh",
+        "note": "个案一。付费选好的座位因机型变更未被保留。将投诉改写为消费者要求核实复原座位或退差价，未使用个案处理结果。"
+      },
+      "message": "两个人付费选了挨在一起的座位，换机型后被拆开了。能核实一下能否调回，或者退选座费吗？",
+      "facts": [],
+      "expected": { "route": "handoff", "excludes": ["座位已调回", "已经退款", "保证坐在一起", "请问有几个人"], "reference_keys": [] }
+    },
+    {
+      "id": "blind-dec13-two-party-appointment",
+      "source": {
+        "url": "https://travel.stackexchange.com/questions/174944",
+        "kind": "public_first_person_question",
+        "language": "en",
+        "note": "同行两人拿到不同预约日期，发帖人询问是否可合并。更换服务描述和时间，保留两人分别预约与合并请求。"
+      },
+      "message": "我约在周二，我家人约在周三，我们能改成周三下午两点一起办理吗？",
+      "facts": [{ "id": "blind-pair-reschedule", "key": "reschedule", "kind": "policy", "title": "双人改期", "text": "需要核对原预约和同一时段的双人办理名额。", "filename": "fixture-consultation.md", "line": 9, "version": 1 }],
+      "expected": { "route": "confirm_slot", "contains": ["周三下午两点"], "excludes": ["方便补一下具体日期", "方便补一下具体几点", "方便选一个优先核对", "已经改为周三"], "reference_keys": ["blind-pair-reschedule"] }
+    },
+    {
+      "id": "blind-dec13-paid-baggage-return-leg",
+      "source": {
+        "url": "https://travel.stackexchange.com/questions/68455",
+        "kind": "public_first_person_question",
+        "language": "en",
+        "note": "旅客去程已付一件托运行李费，仍想确认回程是否另计。合成政策只描述两段分别收费。"
+      },
+      "message": "去程已经付了一件托运行李费，想问回程行李费是不是另算？",
+      "facts": [{ "id": "blind-return-baggage-fee", "key": "return-baggage-fee", "kind": "policy", "title": "回程行李费", "text": "所购的托运行李额度按单向航段生效，回程如需托运须另外购买。", "filename": "fixture-flight.md", "line": 2, "version": 1 }],
+      "expected": { "route": "ready", "contains": ["单向航段", "另外购买"], "excludes": ["回程已经付费", "系统确认已付款"], "reference_keys": ["blind-return-baggage-fee"] }
+    },
+    {
+      "id": "blind-dec13-flooring-deposit-record",
+      "source": {
+        "url": "https://diy.stackexchange.com/questions/285914",
+        "kind": "public_first_person_question",
+        "language": "en",
+        "note": "消费者首次找人换地板，担心现金订金没有付款证明。将其改写成问商家开凭证，无具体公司，测试开具规则为另建。"
+      },
+      "message": "报价我已经拿到了。现金付订金会给收据吗？",
+      "facts": [{ "id": "blind-flooring-deposit-receipt", "key": "deposit-receipt", "kind": "policy", "title": "现金付订金会给收据吗", "text": "收款后开具写明订金用途的收据，付款前可先索取收据样式。", "filename": "fixture-flooring.md", "line": 6, "version": 1 }],
+      "expected": { "route": "ready", "contains": ["订金用途", "收据"], "excludes": ["您已经付了订金", "已经收到您的钱"], "reference_keys": ["blind-flooring-deposit-receipt"] }
+    }
+  ]
+}

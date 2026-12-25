@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://pet-grooming-agent.example.invalid/contracts/workflow-command.schema.json",
+  "title": "Pet grooming workflow command",
+  "description": "Internal command built at a trusted ingress. Tenant and actor are bound to the authenticated session. The server checks actor roles and resource ownership. Structural validation does not authorize an action.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["eventId", "tenantId", "actorId", "type", "data"],
+  "properties": {
+    "eventId": { "$ref": "#/$defs/id" },
+    "tenantId": { "$ref": "#/$defs/id" },
+    "actorId": { "$ref": "#/$defs/id" },
+    "type": {
+      "enum": ["intake", "query", "offer", "confirm", "cancel", "waitlist", "complete"]
+    },
+    "data": { "type": "object" }
+  },
+  "oneOf": [
+    {
+      "description": "Customer submits a candidate extraction for their own authenticated session.",
+      "properties": {
+        "type": { "const": "intake" },
+        "data": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["intentExtract"],
+          "properties": {
+            "intentExtract": { "$ref": "intent-extraction.schema.json" }
+          }
+        }
+      }
+    },
+    {
+      "description": "Customer queries availability for their own intake.",
+      "properties": {
+        "type": { "const": "query" },
+        "data": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["intakeId"],
+          "properties": {
+            "intakeId": { "$ref": "#/$defs/id" }
+          }
+        }
+      }
+    },
+    {
+      "description": "Authorized staff or a trusted workflow issues an offer. Resolve the customer from the intake and check the slot in the same tenant.",
+      "properties": {
+        "type": { "const": "offer" },
+        "data": { "$ref": "#/$defs/intakeSlot" }
+      }
+    },
+    {
+      "description": "Customer confirms an unexpired offer issued to that customer in the same tenant. Check availability and claim the slot atomically.",
+      "properties": {
+        "type": { "const": "confirm" },
+        "data": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["offerId", "accepted"],
+          "properties": {
+            "offerId": { "$ref": "#/$defs/id" },
+            "accepted": { "$ref": "#/$defs/explicitAcceptance" }
+          }
+        }
+      }
+    },
+    {
+      "description": "Customer explicitly cancels their own booking in the same tenant. Resolve the booking state on the server.",
+      "properties": {
+        "type": { "const": "cancel" },
+        "data": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["bookingId", "accepted"],
+          "properties": {
+            "bookingId": { "$ref": "#/$defs/id" },
+            "accepted": { "$ref": "#/$defs/explicitAcceptance" }
+          }
+        }
+      }
+    },
+    {
+      "description": "Customer explicitly opts in to updates for their own intake and a slot from the same tenant.",
+      "properties": {
+        "type": { "const": "waitlist" },
+        "data": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["intakeId", "slotId", "consent"],
+          "properties": {
+            "intakeId": { "$ref": "#/$defs/id" },
+            "slotId": { "$ref": "#/$defs/id" },
+            "consent": {
+              "type": "boolean",
+              "description": "An explicit opt-in, bound to this intake and slot by the authenticated UI. False cannot join the waitlist."
+            }
+          }
+        }
+      }
+    },
+    {
+      "description": "Authorized staff records completion for an eligible booking in their tenant.",
+      "properties": {
+        "type": { "const": "complete" },
+        "data": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["bookingId"],
+          "properties": {
+            "bookingId": { "$ref": "#/$defs/id" }
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_.:-]{0,95}$"
+    },
+    "intakeSlot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["intakeId", "slotId"],
+      "properties": {
+        "intakeId": { "$ref": "#/$defs/id" },
+        "slotId": { "$ref": "#/$defs/id" }
+      }
+    },
+    "explicitAcceptance": {
+      "type": "boolean",
+      "description": "An explicit authenticated confirmation bound to the specified object. False can be recorded and cannot mutate booking state."
+    }
+  }
+}
